@@ -1,0 +1,50 @@
+# ---- secrets / local state ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials.json
+token.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# ---- Node / frontend ----
+node_modules/
+.next/
+dist/
+coverage/
+
+# ---- Rust ----
+target/
+Cargo.lock.bak
+
+# ---- data / logs / local state ----
+*.sqlite
+*.sqlite3
+*.db-journal
+logs/
+tmp/
+.cache/
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/settings.json
+.idea/
