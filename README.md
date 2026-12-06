@@ -1,4 +1,4 @@
-# Hermes Personal AI OS
+# Dumbeldore Personal AI OS
 
 A zero-budget, locally-controlled personal operating system for an autonomous
 agent: a 30-day build that delivers one tested module per day, plus a separate
