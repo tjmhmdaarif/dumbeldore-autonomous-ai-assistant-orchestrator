@@ -1,6 +1,8 @@
 # Architecture Baseline — Day 1
 
 Status: baseline for the 30-day mission. No runtime services built yet.
+Written for the developer and for AI assistants working in this repo: it
+records decisions and boundaries, not a runtime that already exists.
 
 ## 1. Goal
 

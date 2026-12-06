@@ -1,36 +1,51 @@
-# Hermes Personal AI OS
+# Personal AI OS — AI-assisted development workspace
 
-A zero-budget, locally-controlled personal operating system for an autonomous
-agent: a 30-day build that delivers one tested module per day, plus a separate
-SaaS MVP once the personal layer is proven.
+A zero-budget build of a personal AI operating system, and later a separate SaaS
+MVP, developed with AI assistance. This repo is the working record: a verified
+machine baseline, the architecture, the 30-day plan, and evidence that each
+day's module actually works.
 
-This repository is the **foundation record** for that mission: environment audit,
-architecture baseline, reproducible setup, and the day-by-day module tracker.
+**Status:** Day 1 complete (2026-12-06). Remote:
+[tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator](https://github.com/tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator)
 
-## Status
-
-- **Day 1 — Environment Audit and Project Foundation:** **complete**
-  (audit, baseline, docs, and remote push verified).
-- **Overall mission:** 30-day plan loaded; Day 1 of 30 complete.
+**Mission:** 30 days, one tested module per day, ₹0/month, Python + Rust only
+where justified, Hermes as the runtime, Obsidian as the human-readable source
+of truth, local n8n for automation, GitHub for history.
 
 See [`docs/module-tracker.md`](docs/module-tracker.md) for the authoritative
 checklist and evidence, and [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md)
 for the full plan.
 
-## What this is not
+## What this is / is not
 
-- Not a SaaS product yet. SaaS discovery and development start on Day 21.
-- Not a multi-tenant system. Personal and SaaS data stay physically separate
-  until Day 22+.
-- Not a place for secrets. Credentials live in Hermes' environment/secret
-  store, never in this repository.
+- **Is:** the developer's workspace for building the system with an AI assistant,
+  including the rules the assistant should follow and the evidence required
+  before something is called "done".
+- **Is not:** a finished product, a multi-tenant SaaS, or a place for secrets.
+  SaaS discovery and development start on Day 21; personal and SaaS data stay
+  separate from Day 22 onward. Credentials never live in this repository.
+
+## How AI assistance is meant to work here
+
+1. **You set scope and acceptance.** The assistant works inside the rules in
+   [`AGENTS.md`](AGENTS.md) and the current module in
+   [`docs/module-tracker.md`](docs/module-tracker.md).
+2. **Plan before touching code** for anything multi-step; keep changes small and
+   reviewable.
+3. **Verify, don't claim.** Tests, commands, and checks must actually run. If a
+   tool is missing, say so and propose the smallest safe path.
+4. **You review the diff** before it is committed or pushed. The assistant must
+   not invent results, force-push, or push to a new remote without approval.
+5. **Record evidence** in the tracker and the daily note.
+
+The full loop, brief template, review checklist, and failure handling are in
+[`docs/ai-workflow.md`](docs/ai-workflow.md).
 
 ## Quick start
 
 ```powershell
 # from the repository root
 python scripts/env_audit.py            # reproducible environment audit
-git init                              # if the folder was cloned without .git
 ```
 
 The audit prints versions, disk, GPU, Hermes/n8n/Obsidian availability and
@@ -39,20 +54,29 @@ GitHub authentication. It never prints secret values.
 ## Repository layout
 
 ```
-hermes-personal-ai/
-|-- agent/          orchestration, reasoning, memory, tools, permissions, router, proactive
-|-- services/       API, execution, integrations, Rust workers
-|-- integrations/   obsidian, n8n, github, google, browser
-|-- automation/     workflows, schedules, templates
-|-- saas/           frontend, backend, tenant management, database (Days 21-25)
-|-- infrastructure/ docker, configuration, deployment
-|-- scripts/        operational scripts (env audit, backups, reporting)
-|-- docs/           architecture, audit, roadmap, tracker, guides
-|-- tests/          unit/integration/permission/security tests
-|-- logs/           local logs (git-ignored)
-|-- .env.example    documented variable names only
+|-- AGENTS.md                    rules and context for AI agents working here
+|-- README.md                    this file
+|-- .env.example                 variable names only, never values
 |-- .gitignore
-`-- README.md
+|-- docs/
+|   |-- architecture.md          layered design, data boundaries, security model
+|   |-- environment-audit.md     verified machine/tooling/integration state (Day 1)
+|   |-- setup.md                 reproducible setup and credential handling
+|   |-- ai-workflow.md           how to work with the AI assistant in this repo
+|   |-- 30-day-roadmap.md        the 30 daily modules and phase gates
+|   |-- module-tracker.md        day-by-day acceptance criteria and evidence
+|   |-- decisions/               ADRs (n8n runtime, vault location)
+|   |-- templates/               module and daily-note templates
+|-- scripts/
+|   `-- env_audit.py             reproducible read-only environment audit
+|-- agent/                       orchestration, reasoning, memory, tools (later days)
+|-- services/                    API, execution, integrations (later days)
+|-- integrations/                obsidian, n8n, github, google, browser (later days)
+|-- automation/                  workflows, schedules, templates (later days)
+|-- saas/                        frontend/backend/tenant work starts Day 21
+|-- infrastructure/              docker/config/deployment (Day 5)
+|-- tests/                       unit/integration/permission/security tests
+|-- logs/                        local logs (git-ignored)
 ```
 
 Directories are created as their first real module lands; the tree above is the
@@ -75,21 +99,25 @@ target shape, not a claim that every folder is populated today.
 7. **Backups before risky changes.** No destructive action without a backup and
    explicit approval.
 
-## Documentation index
+## Documentation
 
 | Document | Purpose |
 | --- | --- |
-| [`docs/environment-audit.md`](docs/environment-audit.md) | Verified device, tooling, and integration state (Day 1) |
-| [`docs/architecture.md`](docs/architecture.md) | Hybrid Python + Rust architecture and data boundaries |
+| [`AGENTS.md`](AGENTS.md) | Rules and context for AI agents working in this repo |
+| [`docs/ai-workflow.md`](docs/ai-workflow.md) | How to brief, review, and verify AI-assisted work |
+| [`docs/environment-audit.md`](docs/environment-audit.md) | Verified machine/tooling/integration state (Day 1) |
+| [`docs/architecture.md`](docs/architecture.md) | Layered design, data boundaries, security model |
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |
-| [`docs/module-tracker.md`](docs/module-tracker.md) | Day-by-day acceptance criteria and evidence |
+| [`docs/module-tracker.md`](docs/module-tracker.md) | Acceptance criteria, evidence, decisions |
 | [`docs/setup.md`](docs/setup.md) | Reproducible setup and credential handling |
 | [`docs/decisions/`](docs/decisions/) | ADRs: n8n runtime, vault location |
+| [`docs/templates/`](docs/templates) | Module and daily-note templates |
 | [`.env.example`](.env.example) | Variable names, never real values |
 
-## Agent
+## The AI assistant
 
-**Dumbeldore** is the agent for this mission: a Hermes profile with an
-orchestration skill and a taskbot (SQLite-backed task tracking). It plans,
-delegates to sub-agents/CLI agents/desktop control, and reports verified
-results. See `memories/SOUL.md` in the Hermes profile for its operating rules.
+The work is done with a Hermes agent profile (`dumbeldore`) that has an
+orchestration skill and a taskbot for task tracking, delegation, and reporting.
+The assistant plans, delegates to sub-agents/CLI agents/desktop tools, and
+reports; you keep scope, approve high-impact actions, and verify claims. The
+docs in this repo are the shared context for that work.

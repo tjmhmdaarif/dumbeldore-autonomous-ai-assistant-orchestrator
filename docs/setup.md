@@ -59,9 +59,9 @@ auth, and which environment variable **names** are set. It never prints values.
   supported OAuth/app-password flow; set it up through the official flow, not by
   sharing passwords.
 
-## 6. Running the agent
+## 6. Running the AI assistant
 
-Dumbeldore is the Hermes profile for this mission:
+The assistant for this mission runs from the `dumbeldore` Hermes profile:
 
 - Select the `dumbeldore` profile in the Hermes desktop sidebar, or run with
   `hermes --profile dumbeldore`.

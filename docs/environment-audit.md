@@ -1,7 +1,7 @@
 # Environment Audit — Day 1
 
 Date: 2026-12-06
-Auditor: Dumbeldore (Hermes profile `dumbeldore`)
+Prepared by: the AI-assisted development workspace (Hermes profile `dumbeldore`)
 Method: read-only commands, no installs or changes.
 
 ## 1. Hardware

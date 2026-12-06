@@ -1,7 +1,8 @@
 # Module Tracker — Day 1 of 30
 
 Mission: personal autonomous AI OS + separate SaaS MVP, ₹0/month, one tested
-module per day. Agent: Dumbeldore (Hermes profile `dumbeldore`).
+module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
+sets scope and accepts the work.
 
 ## Day 1 — Environment Audit and Project Foundation
 
