@@ -55,8 +55,7 @@ Baseline commit: `230993c` — "chore: initialize 30-day mission foundation (Day
 3. Repository structure + reproducible setup docs — **met** (README, `docs/setup.md`,
    `scripts/env_audit.py`).
 4. Roadmap + module tracking — **met** (`docs/30-day-roadmap.md`, this file).
-5. Remote repo + push — **met** (private repo, `main` pushed; final commit in
-   the tracker).
+5. Remote repo + push — **met** (private repo, `main` @ `66bc920`).
 
 ### Day 1 status
 
