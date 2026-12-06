@@ -43,7 +43,10 @@ reproducible repository and record, and prove the starting point.
 | Hermes | 0.23.6+1769.gd98a2ed, up to date |
 | Dumbeldore profile | live; taskbot MCP registers 11 tools; 0 chats |
 
-Reproduce: `python scripts/env_audit.py`.
+Reproduce: `python scripts/env_audit.py` (verified: runs clean; C: 41.0 GiB free,
+E: 65.1 GiB free; Docker/n8n/Obsidian absent).
+
+Baseline commit: `230993c` — "chore: initialize 30-day mission foundation (Day 1)".
 
 ### Acceptance criteria
 
@@ -56,9 +59,10 @@ Reproduce: `python scripts/env_audit.py`.
 
 ### Day 1 status
 
-**In progress / near complete.** All local foundation work is done. The only open
-item is creating a remote repository and pushing, which requires a decision on
-the remote (new private repo vs. existing) and your go-ahead to publish.
+**Local foundation complete.** Audit, architecture, setup docs, roadmap, tracker,
+and the reproducible audit script are committed (`230993c`). The only open item
+is creating a remote GitHub repository and pushing, which needs your decision on
+the remote and go-ahead to publish.
 
 ### Blockers / decisions
 
