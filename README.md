@@ -9,9 +9,9 @@ architecture baseline, reproducible setup, and the day-by-day module tracker.
 
 ## Status
 
-- **Day 1 — Environment Audit and Project Foundation:** in progress
-  (audit and baseline complete; remote repository not yet created).
-- **Overall mission:** 30-day plan loaded; Day 1 of 30.
+- **Day 1 — Environment Audit and Project Foundation:** **complete**
+  (audit, baseline, docs, and remote push verified).
+- **Overall mission:** 30-day plan loaded; Day 1 of 30 complete.
 
 See [`docs/module-tracker.md`](docs/module-tracker.md) for the authoritative
 checklist and evidence, and [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md)
@@ -84,6 +84,7 @@ target shape, not a claim that every folder is populated today.
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |
 | [`docs/module-tracker.md`](docs/module-tracker.md) | Day-by-day acceptance criteria and evidence |
 | [`docs/setup.md`](docs/setup.md) | Reproducible setup and credential handling |
+| [`docs/decisions/`](docs/decisions/) | ADRs: n8n runtime, vault location |
 | [`.env.example`](.env.example) | Variable names, never real values |
 
 ## Agent

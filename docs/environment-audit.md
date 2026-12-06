@@ -66,18 +66,22 @@ here or written to the repository.
 - `C:\Users\muham\Projects\OpenHands` — separate agent project.
 - `InfraGuard-2.0` — bridge digital-twin demo (do not modify; standing rule).
 
-## 6. Gaps and decisions required
+## 6. Decisions recorded (Day 1)
 
-1. **Docker missing.** The plan assumes Docker Compose. Options: install Docker
-   Desktop (disk/license implications) or run n8n via Node/npm and defer Compose
-   to Day 5 with a documented fallback.
-2. **n8n missing.** Install method not yet chosen (Docker vs `npm i -g n8n`).
-3. **No Obsidian vault.** Decide location and create it on Day 6 (or earlier).
-4. **No Gmail/Google credentials.** Email reporting (Day 14) needs an authorized
-   account and OAuth/app password; must be set up safely, not by pasting secrets
-   into chat.
-5. **C: disk headroom is 42 GB.** Keep images/models on E: or uninstall what is
-   not needed; monitor before large downloads.
+1. **n8n runtime → Docker** (ADR-0001): Docker Desktop + WSL2, data and images
+   on E:, n8n bound to `127.0.0.1:5678`, workflows exported into git. The npm
+   install is the documented fallback if Docker cannot run. Install on Day 5,
+   test on Day 10.
+2. **Obsidian vault → E:** (`E:\Obsidian\Personal-Second-Brain`) with a 15 GB
+   growth review (ADR-0002). The vault will be tiny, but C: is the scarce drive
+   for OS/tools/Docker/models, so E: avoids a future migration. If you prefer
+   C:, say so — moving is a re-point, but deciding now avoids it.
+3. **Remote repository → private GitHub repo**
+   `tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator`, pushed.
+4. **No Gmail/Google credentials** remains a Day 14 dependency; safe OAuth setup
+   required, secrets never in chat or the repo.
+5. **Disk constraint remains:** C: ~41 GiB free, E: ~65 GiB. Keep images/models
+   on E: and monitor before large downloads.
 
 ## 7. Day 1 acceptance
 
@@ -85,5 +89,8 @@ here or written to the repository.
 - [x] Architecture baseline documented (`docs/architecture.md`).
 - [x] Repository structure and setup documentation created.
 - [x] Module tracker and 30-day roadmap created.
-- [ ] Remote GitHub repository created and first commit pushed (awaiting decision).
-- [ ] Docker/n8n/Obsidian/Gmail decisions recorded (scheduled per 30-day plan).
+- [x] Remote GitHub repository created and commits pushed
+      (`tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator`).
+- [x] Docker/n8n and Obsidian decisions recorded (ADR-0001, ADR-0002).
+
+**Day 1 status: complete.**

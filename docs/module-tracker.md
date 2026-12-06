@@ -17,10 +17,10 @@ reproducible repository and record, and prove the starting point.
 - [x] Establish a baseline system resource report (captured in
       `docs/environment-audit.md`).
 - [x] Create the development roadmap and module tracking system.
-- [x] Create an initial Obsidian project record (location decision pending —
-      no vault exists yet; recorded as a Day 6 item).
-- [ ] Create remote GitHub repository and push (awaiting user decision).
-- [ ] Record Docker/n8n/Obsidian/Gmail decisions (scheduled later per plan).
+- [x] Obsidian location decided: E: (ADR-0002); vault creation is Day 6.
+- [x] Create private GitHub repo and push
+      (`tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator`).
+- [x] Record Docker/n8n and Obsidian decisions (ADR-0001, ADR-0002).
 
 ### Evidence
 
@@ -29,7 +29,7 @@ reproducible repository and record, and prove the starting point.
 | OS | Windows 11 build 26300, x64 |
 | CPU / RAM | i5-12450H / ~15.7 GB |
 | GPU | RTX 3050 Laptop, 4096 MiB, driver 581.29 |
-| Disk | C: 370.4 GB total / 42 GB free; E: 105.3 GB / 65.1 GB free |
+| Disk | C: 370.4 GiB total / 41 GiB free; E: 105.3 GiB / 65.1 GiB free |
 | Python | 3.13.5 system; Hermes runtime 3.14.9 |
 | Node/npm | 26.13.0 / 11.20.0 |
 | Rust/Cargo | 1.89.0 |
@@ -55,21 +55,25 @@ Baseline commit: `230993c` — "chore: initialize 30-day mission foundation (Day
 3. Repository structure + reproducible setup docs — **met** (README, `docs/setup.md`,
    `scripts/env_audit.py`).
 4. Roadmap + module tracking — **met** (`docs/30-day-roadmap.md`, this file).
-5. Remote repo + push — **not met** (no remote authorized yet).
+5. Remote repo + push — **met** (private repo, `main` pushed; final commit in
+   the tracker).
 
 ### Day 1 status
 
-**Local foundation complete.** Audit, architecture, setup docs, roadmap, tracker,
-and the reproducible audit script are committed (`230993c`). The only open item
-is creating a remote GitHub repository and pushing, which needs your decision on
-the remote and go-ahead to publish.
+**Complete.** Audit, architecture, setup docs, roadmap, tracker, and the
+reproducible audit script are committed. The private GitHub repo
+`tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator` is created and
+`main` is pushed; Day 1 acceptance criteria 1–5 are all met.
 
-### Blockers / decisions
+### Decisions recorded (Day 1)
 
-1. Docker missing → decide install vs. npm-based n8n and defer Compose to Day 5.
-2. No Obsidian vault → decide location (C: has only 42 GB free; E: has 65 GB).
-3. No Gmail/Google credentials → Day 14 dependency; needs safe OAuth setup.
-4. No SaaS product chosen → by design, Day 21.
+1. **n8n runtime: Docker** (ADR-0001) — Docker Desktop + WSL2, data/images on
+   E:, localhost-only binding, workflows in git; npm is the fallback.
+2. **Obsidian vault: E:** (ADR-0002) — `E:\Obsidian\Personal-Second-Brain`,
+   15 GB growth review. C: remains the scarce drive.
+3. **Remote: private GitHub repo**, pushed.
+4. **Remaining dependencies:** Gmail/Google credentials (Day 14, safe OAuth);
+   SaaS product direction (Day 21, approval required).
 
 ### Next
 
