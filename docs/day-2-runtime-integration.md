@@ -150,14 +150,17 @@ Started 2026-12-07T17:16:23Z, finished 17:16:55Z. Full evidence:
 
 ## 6. Findings, gaps, and follow-ups
 
-1. **Profile/model mismatch (highest priority).** `active_profile` says
-   `dumbeldore`, but this chat's session is in the default profile store and its
+1. **Profile/model mismatch (decision recorded; existing session not movable).**
+   `active_profile` was set to `dumbeldore` (`hermes profile use dumbeldore` on
+   2026-12-07), but this chat's session is in the default profile store and its
    runtime model is `upstage/solar-mini-4-5:free`; the dumbeldore config
-   specifies `stepfun/step-3.7-flash:free`. The taskbot tools are present, but
-   the profile/config ownership of the chat is not clean. **Decision needed:**
-   run the chat under the dumbeldore profile, or accept the default profile as
-   the mission runtime. Do not claim the dumbeldore model/persona is active until
-   this is resolved.
+   specifies `stepfun/step-3.7-flash:free`. Hermes does not re-assign an
+   existing/running session to another profile — that is a hard limitation, not
+   a setting. **Decision (2026-12-07):** run future chats under `dumbeldore`;
+   start a new dumbeldore chat and reference the old one with
+   `@session:default/local-83b3b64b...`. The old chat stays in default; the new
+   dumbeldore chat uses the dumbeldore config/model/taskbot. Do not claim the old
+   chat is now running on the dumbeldore model.
 2. **Stale profile-local gateway.** The dumbeldore gateway state points at
    PID 21688, which is not alive; the default gateway (PID 3820) is running and
    lists dumbeldore among served profiles. Reconcile/restart only after the

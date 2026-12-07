@@ -133,13 +133,12 @@ Overall: **PASS** — 13 passed, 0 failed, 1 warning; 32 seconds.
 ### Day 2 status
 
 **Complete locally; push pending.** The module's runtime work is done and the
-evidence is recorded. Two findings block a clean full-profile claim:
+evidence is recorded. The profile question is decided: future chats run under
+`dumbeldore` (sticky default set). Hermes cannot re-assign the existing session
+to another profile, so this chat remains in the default store; the new dumbeldore
+chat is the mission runtime. The old chat stays reachable via
+`@session:default/local-83b3b64b...`.
 
-- **Profile/model mismatch:** `active_profile` is `dumbeldore`, but this chat's
-  session is in the default profile store and its runtime model is
-  `upstage/solar-mini-4-5:free`; the dumbeldore config specifies
-  `stepfun/step-3.7-flash:free`. Decide whether to run the chat under the
-  dumbeldore profile or accept the default profile.
 - **Stale profile-local gateway:** the dumbeldore gateway state points at a dead
   PID (21688); the default gateway (3820) serves all profiles. Reconcile only
   after resolving the shared Telegram token multiplex.
