@@ -1,4 +1,4 @@
-# Personal AI OS — AI-assisted development workspace
+# Dumbeldore — Personal AI OS (AI-assisted development workspace)
 
 A zero-budget build of a personal AI operating system, and later a separate SaaS
 MVP, developed with AI assistance. This repo is the working record: a verified
