@@ -4,8 +4,8 @@ Mission: personal autonomous AI OS + separate SaaS MVP, ₹0/month, one tested
 module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
-**Current module:** Day 2 — Hermes Runtime Integration. Complete locally; push
-pending authorization. See `docs/day-2-runtime-integration.md`.
+**Current module:** Day 2 — Hermes Runtime Integration. Complete; pushed to
+GitHub (`main` @ `99618ff`). See `docs/day-2-runtime-integration.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
 
@@ -99,7 +99,7 @@ with recorded results.
 - [x] Prove scope: tracked tree unchanged before/after; no secrets tracked; `.env` ignored.
 - [x] Record evidence: `docs/day-2-runtime-integration.md`; script `scripts/day2_runtime_check.py`.
 - [x] Update the tracker and roadmap.
-- [ ] Push to remote — **pending developer authorization** (also requires resolving the README conflict with `c2a7fc9`).
+- [x] Push to remote — **completed** (merge `99618ff`; `origin/main` @ `99618ff`).
 
 ### Evidence
 
@@ -128,15 +128,15 @@ Overall: **PASS** — 13 passed, 0 failed, 1 warning; 32 seconds.
 4. Authorized test task executed and recorded — **met**.
 5. Docs/tracker updated — **met**.
 6. Commit created — **met** with the Day 2 commit.
-7. Push authorized and verified — **not met** (pending).
+7. Push authorized and verified — **met** (merge `99618ff`; `origin/main` @ `99618ff`).
 
 ### Day 2 status
 
-**Complete locally; push pending.** The module's runtime work is done and the
-evidence is recorded. The profile question is decided: future chats run under
-`dumbeldore` (sticky default set). Hermes cannot re-assign the existing session
-to another profile, so this chat remains in the default store; the new dumbeldore
-chat is the mission runtime. The old chat stays reachable via
+**Complete; pushed to GitHub (`main` @ `99618ff`).** The module's runtime work
+is done and the evidence is recorded. The profile question is decided: future
+chats run under `dumbeldore` (sticky default set). Hermes cannot re-assign the
+existing session to another profile, so this chat remains in the default store;
+the new dumbeldore chat is the mission runtime. The old chat stays reachable via
 `@session:default/local-83b3b64b...`.
 
 - **Stale profile-local gateway:** the dumbeldore gateway state points at a dead

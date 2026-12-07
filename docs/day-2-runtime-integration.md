@@ -1,6 +1,6 @@
 # Day 2 — Hermes Runtime Integration
 
-**Status:** Complete locally; push pending developer authorization.
+**Status:** Complete; pushed to GitHub (`main` @ `99618ff`).
 **Date:** 2026-12-07 (IST)
 **Module:** Verify the Hermes runtime surface and permissions; establish the project
 execution environment; execute one authorized end-to-end test task with recorded
@@ -32,9 +32,9 @@ taskbot server, but they do **not** prove this chat is running under the
 | 5 | Docs/tracker updated | met | this doc, `docs/module-tracker.md`, `docs/30-day-roadmap.md`, README |
 | 6 | Commit created | met with the Day 2 commit | `git log --oneline -- docs/day-2-runtime-integration.md` |
 
-Push is a separate governance step: `AGENTS.md` says push only when the developer
-has authorized that remote and step. The Day 2 push is not yet authorized, and
-the local/remote histories have diverged (§6.7).
+The push is authorized and completed: merge `99618ff` brought the Day 1 rework,
+Day 2, and profile-decision commits together with the remote rename `c2a7fc9`;
+`origin/main` is `99618ff` and the working tree is clean (§6.7).
 
 ## 3. Runtime inventory
 
@@ -179,11 +179,12 @@ Started 2026-12-07T17:16:23Z, finished 17:16:55Z. Full evidence:
 6. **`memories/SOUL.md` not updated with the mission rules.** The profile
    SOUL.md is the orchestrator persona; the 30-day rules live in the repo docs.
    A write needs approval (it is a protected agent-instruction file).
-7. **Repo divergence / push pending.** Local main: `f2d3f69` (Day 1 rework) plus
-   the Day 2 commit. Remote main: `c2a7fc9` ("Rename project from Hermes to
-   Dumbeldore", pushed 23:37 IST 2026-12-06). Diverged 1/1 at the start of Day 2,
-   and `README.md` conflicts. Publishing the Day 2 commit requires a merge/rebase
-   and conflict resolution, then explicit push authorization. Do not force-push.
+7. **Repo state (resolved).** The remote rename `c2a7fc9` was merged into `main`
+   as merge `99618ff`, resolving the two `README.md` conflicts: the Dumbeldore
+   title plus the developer-POV text, and the current assistant paragraph over
+   the stale SOUL.md line. `origin/main` is `99618ff`; the working tree is clean.
+   The Day 1 rework, Day 2 check/docs, and profile-decision commit are all on
+   GitHub. No force-push was used.
 
 ## 7. Corrections to Day 1 records
 
