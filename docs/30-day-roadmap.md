@@ -7,8 +7,8 @@ acceptance criteria pass. Status key: ✅ done · 🟨 in progress · ⬜ not st
 
 | Day | Module | Status |
 | --- | --- | --- |
-| 1 | Environment audit, project repo, architecture baseline, setup docs | 🟨 |
-| 2 | Hermes runtime integration: verify tools/permissions, execute an authorized test task | ⬜ |
+| 1 | Environment audit, project repo, architecture baseline, setup docs | ✅ |
+| 2 | Hermes runtime integration: verify tools/permissions, execute an authorized test task | ✅ |
 | 3 | Python core service: FastAPI + Pydantic, health, config, logging, tests | ⬜ |
 | 4 | Rust execution foundation: minimal justified component + benchmark + docs | ⬜ |
 | 5 | Local infrastructure: Docker Compose (or documented fallback), volumes, health checks, recovery | ⬜ |

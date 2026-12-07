@@ -115,10 +115,16 @@ timestamps, disk/RAM/CPU monitoring with low-idle defaults, backups with tested
 restore, circuit breakers, exponential backoff with jitter, dead-letter queues
 where appropriate, and a runbook for each integration.
 
-## 9. What is verified today (Day 1)
+## 9. What is verified (Days 1–2)
 
 - Hardware/tooling facts in `environment-audit.md`.
-- Hermes 0.23.6 running; `dumbeldore` profile live; taskbot MCP healthy (11 tools).
+- Hermes 0.23.6 running; taskbot MCP healthy with **7 tools**, verified over
+  stdio on Day 2 (not 11; the Day 1 count was an overcount).
+- Day 2 runtime check: `python scripts/day2_runtime_check.py` → PASS
+  (13 passed, 0 failed, 1 warning: stale profile-local gateway state).
+- **Open profile/model mismatch:** this chat's session/model are the default
+  profile (`upstage/solar-mini-4-5:free`), while the `dumbeldore` config uses
+  `stepfun/step-3.7-flash:free`. See `docs/day-2-runtime-integration.md` §6.1.
 - GitHub CLI authenticated.
 - **Not** verified: Docker, n8n, Obsidian, Gmail, browser automation end-to-end.
 

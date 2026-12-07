@@ -5,7 +5,8 @@ MVP, developed with AI assistance. This repo is the working record: a verified
 machine baseline, the architecture, the 30-day plan, and evidence that each
 day's module actually works.
 
-**Status:** Day 1 complete (2026-12-06). Remote:
+**Status:** Days 1–2 complete (2026-12-06 to 2026-12-07). Day 2 is committed
+locally; push is pending developer authorization. Remote:
 [tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator](https://github.com/tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator)
 
 **Mission:** 30 days, one tested module per day, ₹0/month, Python + Rust only
@@ -46,6 +47,7 @@ The full loop, brief template, review checklist, and failure handling are in
 ```powershell
 # from the repository root
 python scripts/env_audit.py            # reproducible environment audit
+python scripts/day2_runtime_check.py   # Day 2 Hermes runtime integration check
 ```
 
 The audit prints versions, disk, GPU, Hermes/n8n/Obsidian availability and
@@ -61,6 +63,7 @@ GitHub authentication. It never prints secret values.
 |-- docs/
 |   |-- architecture.md          layered design, data boundaries, security model
 |   |-- environment-audit.md     verified machine/tooling/integration state (Day 1)
+|   |-- day-2-runtime-integration.md | Hermes runtime verification and authorized test task (Day 2)
 |   |-- setup.md                 reproducible setup and credential handling
 |   |-- ai-workflow.md           how to work with the AI assistant in this repo
 |   |-- 30-day-roadmap.md        the 30 daily modules and phase gates
@@ -69,6 +72,7 @@ GitHub authentication. It never prints secret values.
 |   |-- templates/               module and daily-note templates
 |-- scripts/
 |   `-- env_audit.py             reproducible read-only environment audit
+|   `-- day2_runtime_check.py    Day 2 runtime integration and smoke check
 |-- agent/                       orchestration, reasoning, memory, tools (later days)
 |-- services/                    API, execution, integrations (later days)
 |-- integrations/                obsidian, n8n, github, google, browser (later days)
@@ -106,6 +110,7 @@ target shape, not a claim that every folder is populated today.
 | [`AGENTS.md`](AGENTS.md) | Rules and context for AI agents working in this repo |
 | [`docs/ai-workflow.md`](docs/ai-workflow.md) | How to brief, review, and verify AI-assisted work |
 | [`docs/environment-audit.md`](docs/environment-audit.md) | Verified machine/tooling/integration state (Day 1) |
+| [`docs/day-2-runtime-integration.md`](docs/day-2-runtime-integration.md) | Hermes runtime verification and authorized test task (Day 2) |
 | [`docs/architecture.md`](docs/architecture.md) | Layered design, data boundaries, security model |
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |
 | [`docs/module-tracker.md`](docs/module-tracker.md) | Acceptance criteria, evidence, decisions |

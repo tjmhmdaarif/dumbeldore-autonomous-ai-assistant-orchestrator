@@ -8,8 +8,10 @@ verify, and document. You do not own the product decisions.
 
 A 30-day, ₹0/month build of a local-first personal AI OS (Hermes runtime,
 Obsidian second brain, local n8n, GitHub, Python with selective Rust) followed
-by a separate, isolated SaaS MVP. Day 1 is complete: audit, architecture, setup
-docs, roadmap, tracker, and a pushed remote repository.
+by a separate, isolated SaaS MVP. Days 1–2 are complete: Day 1 audit,
+architecture, setup docs, roadmap, tracker, and a pushed remote repository;
+Day 2 Hermes runtime integration, a reproducible check, and a recorded
+authorized test task. The Day 2 commit is local; push is pending authorization.
 
 See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 `docs/module-tracker.md` before making changes.
@@ -27,6 +29,7 @@ See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 ## Commands
 
 - `python scripts/env_audit.py` — read-only environment check (no secrets printed).
+- `python scripts/day2_runtime_check.py` — Day 2 runtime inventory, taskbot MCP probe, smoke task, scope guard.
 - `git status` / `git diff` — before and after changes.
 - No test suite yet. Add tests with the module that needs them; run what exists.
 
