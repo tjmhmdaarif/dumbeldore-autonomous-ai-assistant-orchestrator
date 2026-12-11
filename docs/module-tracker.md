@@ -5,7 +5,7 @@ module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
 **Current module:** Day 4 — Rust Execution Foundation. Complete; pushed to GitHub
-(`main`). See `docs/day-4-rust-execution-foundation.md`.
+(`main` @ `090aceb`). See `docs/day-4-rust-execution-foundation.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
 
@@ -256,6 +256,7 @@ docs, proving the Rust build/test workflow and a measured hot-path candidate.
 | Item | Result |
 | --- | --- |
 | Repo / branch / head | `main` @ `489ed56` (before the Day 4 commit) |
+| Day 4 commit / remote | `090aceb`; `origin/main` @ `090aceb` (clean) |
 | Rust toolchain | rustc/cargo 1.89.0 |
 | Component | `rust/note-search` v0.1.0; serde_json only |
 | Tests | 8 passed (4 library + 4 CLI); 0 failed |
@@ -276,11 +277,11 @@ Overall: **PASS** — 8 Rust tests, clean fmt/release build, benchmark parity.
 2. Build/test/format clean — **met** (8 passed; fmt clean; release build).
 3. Benchmark vs Python — **met** (1.92x build / 5.48x search; parity).
 4. Docs/tracker/roadmap/README/setup/AGENTS updated — **met**.
-5. Commit + push to GitHub — **met after push** (hash).
+5. Commit + push to GitHub — **met** (`090aceb`; `origin/main` @ `090aceb`).
 
 ### Day 4 status
 
-**Complete; pushed to GitHub (`main`).** The Rust note-search component works,
+**Complete; pushed to GitHub (`main` @ `090aceb`).** The Rust note-search component works,
 is tested, and is benchmarked against a fair Python baseline. It is a library +
 JSON CLI, not yet wired into the Python core. The benchmark is a measured
 hot-path candidate on a synthetic corpus, not a general promise.
