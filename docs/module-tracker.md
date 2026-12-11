@@ -5,7 +5,7 @@ module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
 **Current module:** Day 3 — Python Core Service. Complete; pushed to GitHub
-(`main`). See `docs/day-3-python-core-service.md`.
+(`main` @ `0e1f473`). See `docs/day-3-python-core-service.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
 
@@ -189,6 +189,7 @@ health, config, JSON logging, and documentation.
 | Item | Result |
 | --- | --- |
 | Repo / branch / head | `main` @ `a46c14b` (before the Day 3 commit) |
+| Day 3 commit / remote | `0e1f473`; `origin/main` @ `0e1f473` (clean) |
 | Project venv | Python 3.13.18 (`.venv`, created with uv) |
 | Dependencies | FastAPI 0.167.0, Starlette 1.10.0, Pydantic 2.14.4, uvicorn 0.56.0, pytest 8.4.2, httpx 0.28.1, httpx2 2.18.1 |
 | Test suite | 9 passed in 1.84s; 0 failed; no warnings |
@@ -209,11 +210,11 @@ Overall: **PASS** — 9 tests, live HTTP smoke, and compileall all clean.
 6. Live server smoke — **met** (`/`, `/health`, `/docs` 200; `/redoc` 404 by design).
 7. Docs/tracker/roadmap/README/setup updated; AGENTS commands/guardrails
    updated (opening status line pending approval) — **met**.
-8. Commit + push to GitHub — **met after push** (Day 3 commit; hash recorded in the push record).
+8. Commit + push to GitHub — **met** (`0e1f473`; `origin/main` @ `0e1f473`).
 
 ### Day 3 status
 
-**Complete; pushed to GitHub (`main`).** The core service works, is tested,
+**Complete; pushed to GitHub (`main` @ `0e1f473`).** The core service works, is tested,
 and is documented. `services/core/` has the app factory, settings, JSON
 logging, schemas, and package init; `tests/` has 9 tests; `requirements.txt`
 and `.env.example` record the runtime. The live smoke test used production
