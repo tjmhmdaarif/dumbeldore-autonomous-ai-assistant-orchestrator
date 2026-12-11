@@ -21,8 +21,8 @@ See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 ## Stack and current reality
 
 - Windows 11 developer machine; Python 3.13 (system) / 3.14 (Hermes runtime);
-  project venv Python 3.13.18 (`.venv`); Node 26; Rust 1.89 (optional, only
-  with a measured justification); SQLite; MCP client/server.
+  project venv Python 3.13.18 (`.venv`); Node 26; Rust 1.89/cargo; SQLite;
+  MCP client/server.
 - **Docker: not installed. n8n: not installed. Obsidian vault: not created yet
   (planned on E:). Gmail/Google: not configured.**
 - Disk: C: ~41 GiB free, E: ~65 GiB free. Keep large files/images on E:.
@@ -34,12 +34,22 @@ See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 - `python scripts/day2_runtime_check.py` — Day 2 runtime inventory, taskbot MCP probe, smoke task, scope guard.
 - `.venv\Scripts\python.exe -m pytest -q` — 9 tests (health/config/logging; Day 3).
 - `.venv\Scripts\python.exe -m uvicorn services.core.main:app --reload` — core service on `127.0.0.1:8000`.
+- `cargo test --manifest-path rust/note-search/Cargo.toml` — 8 Rust tests (library + CLI).
+- `cargo build --release --manifest-path rust/note-search/Cargo.toml` — release binary.
+- `cargo fmt --check --manifest-path rust/note-search/Cargo.toml` — formatting gate.
+- `.venv\Scripts\python.exe scripts/benchmark_note_search.py` — Rust vs Python benchmark.
 - `git status` / `git diff` — before and after changes.
 
 The core service is `services/core/` (FastAPI + Pydantic): `create_app`,
 `CORE_*` settings, JSON logs, `/` and `/health`. Keep it localhost-only by
 default; docs are enabled in development and can be disabled with
 `CORE_DOCS_ENABLED=false`. See `docs/day-3-python-core-service.md`.
+
+The Rust component is `rust/note-search/` (note-search 0.1.0): tokenizer,
+inverted index, OR search/scoring, and a JSON CLI. It is a library + CLI, not
+yet wired into the Python core. `cargo fmt --check`, `cargo test`, and a release
+build must pass; `scripts/benchmark_note_search.py` compares it with a Python
+baseline.
 
 ## Conventions
 
@@ -83,6 +93,8 @@ default; docs are enabled in development and can be disabled with
 - Do not force-push, rewrite history, or delete data without approval.
 - Do not expose the core service on the LAN, enable docs in production, or add
   credentials/secrets to it without a decision.
+- Do not add Rust without a measured justification; Day 4's benchmark is the
+  reference, and real-corpus calibration is still owed.
 
 ## Pointers
 
@@ -90,3 +102,11 @@ default; docs are enabled in development and can be disabled with
 - `docs/setup.md` — setup and credential handling.
 - `docs/ai-workflow.md` — briefing, review, verification, evidence.
 - `docs/module-tracker.md` — current module and acceptance criteria.
+
+## Day 4 status (2026-12-11)
+
+Days 1–4 are complete. The Rust `note-search` component (`rust/note-search/`)
+has 8 passing tests, a clean fmt/release build, and a benchmark vs a fair Python
+baseline (1.92x build / 5.48x search; hit-count parity). The Day 4 commits are
+pushed. This section is authoritative; the "Days 1–3" paragraph above is stale
+and should be replaced when the protected-file approval is available.

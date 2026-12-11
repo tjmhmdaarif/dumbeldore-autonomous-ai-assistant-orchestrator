@@ -1,0 +1,12 @@
+[package]
+name = "note-search"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal in-memory text search component for the Dumbeldore execution foundation"
+publish = false
+
+[dependencies]
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"

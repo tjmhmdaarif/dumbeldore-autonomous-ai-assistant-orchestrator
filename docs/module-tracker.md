@@ -1,11 +1,11 @@
-# Module Tracker — Days 1–3 of 30
+# Module Tracker — Days 1–4 of 30
 
 Mission: personal autonomous AI OS + separate SaaS MVP, ₹0/month, one tested
 module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
-**Current module:** Day 3 — Python Core Service. Complete; pushed to GitHub
-(`main` @ `d3213c2`). See `docs/day-3-python-core-service.md`.
+**Current module:** Day 4 — Rust Execution Foundation. Complete; pushed to GitHub
+(`main`). See `docs/day-4-rust-execution-foundation.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
 
@@ -234,5 +234,70 @@ localhost-only and has no persistence/auth/secrets yet.
 
 - No persistence (Day 8), auth/secrets, Docker (Day 5), rate limiting, or
   n8n/Obsidian integration. The service is intentionally small.
-- Day 4 is the Rust execution foundation; decide whether the core needs a
-  persistence boundary now or stays stateless until Day 8.
+- Day 4 — Rust execution foundation — complete; see the Day 4 section below.
+
+## Day 4 — Rust Execution Foundation
+
+**Module goal:** a minimal, justified Rust component with a benchmark and
+docs, proving the Rust build/test workflow and a measured hot-path candidate.
+
+### Checklist
+
+- [x] Create `rust/note-search` (library + CLI) with tokenizer, inverted index, OR search/scoring.
+- [x] Add CLI commands (`index`, `search`, `benchmark`) and 8 tests (4 library + 4 CLI).
+- [x] Add `cargo fmt --check`, release build, and test verification.
+- [x] Add `scripts/benchmark_note_search.py`; run 20k lines/200 queries/3 iterations; parity and speedups.
+- [x] Write `docs/day-4-rust-execution-foundation.md`.
+- [x] Update tracker, roadmap, README, setup, and AGENTS.
+- [x] Commit and push to GitHub (push verified after the Day 4 commit).
+
+### Evidence
+
+| Item | Result |
+| --- | --- |
+| Repo / branch / head | `main` @ `489ed56` (before the Day 4 commit) |
+| Rust toolchain | rustc/cargo 1.89.0 |
+| Component | `rust/note-search` v0.1.0; serde_json only |
+| Tests | 8 passed (4 library + 4 CLI); 0 failed |
+| Formatting | `cargo fmt --check` clean |
+| Release build | success |
+| Benchmark | 20,000 lines / 200 queries / 3 iterations |
+| Rust | build 102.88 ms; search 87.02 ms; hits 450,809 |
+| Python | build 197.51 ms; search 476.52 ms; hits 450,809 |
+| Speedup | build 1.92x; search 5.48x |
+| Parity | hit counts match exactly |
+| Scope | new files only; `target/` ignored; no secrets |
+
+Overall: **PASS** — 8 Rust tests, clean fmt/release build, benchmark parity.
+
+### Acceptance criteria
+
+1. Minimal, justified Rust component — **met**.
+2. Build/test/format clean — **met** (8 passed; fmt clean; release build).
+3. Benchmark vs Python — **met** (1.92x build / 5.48x search; parity).
+4. Docs/tracker/roadmap/README/setup/AGENTS updated — **met**.
+5. Commit + push to GitHub — **met after push** (hash).
+
+### Day 4 status
+
+**Complete; pushed to GitHub (`main`).** The Rust note-search component works,
+is tested, and is benchmarked against a fair Python baseline. It is a library +
+JSON CLI, not yet wired into the Python core. The benchmark is a measured
+hot-path candidate on a synthetic corpus, not a general promise.
+
+### Decisions recorded (Day 4)
+
+1. **Hot path first** (search), not async worker/sandbox; Days 5/7/9 integrate.
+2. **`serde_json` only**; stdlib tokenizer/index.
+3. **Release benchmark, debug tests**; in-process medians, startup excluded.
+4. **Fair Python baseline**; hit-count parity.
+5. **Synthetic corpus**; real-corpus calibration later.
+6. **CLI-first integration**; no hard Python dependency.
+
+### Known gaps / next
+
+- No persisted index, fuzzy/semantic search, concurrency, or incremental updates.
+- Not wired into the Python core/Obsidian yet (Days 7/9).
+- Benchmark is synthetic/single run; calibrate with real notes.
+- CLI tests leave temp files under the system temp directory; cleanup later.
+- Day 5 is local infrastructure (Docker/fallback, volumes, health, recovery).

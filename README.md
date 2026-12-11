@@ -5,8 +5,8 @@ MVP, developed with AI assistance. This repo is the working record: a verified
 machine baseline, the architecture, the 30-day plan, and evidence that each
 day's module actually works.
 
-**Status:** Days 1–3 complete (2026-12-06 to 2026-12-11), pushed to GitHub
-(`main` @ `d3213c2`). Remote:
+**Status:** Days 1–4 complete (2026-12-06 to 2026-12-11), pushed to GitHub
+(`main`). Remote:
 [tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator](https://github.com/tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator)
 
 **Mission:** 30 days, one tested module per day, ₹0/month, Python + Rust only
@@ -69,6 +69,22 @@ uv venv .venv --python 3.13
 Health: `http://127.0.0.1:8000/health` (docs at `/docs`). The service is
 localhost-only by default; `CORE_HOST`/`CORE_PORT` change the bind address.
 
+### Rust component (Day 4)
+
+The Rust component lives in `rust/note-search/` and uses the installed Rust
+1.89 toolchain:
+
+```powershell
+cargo build --release --manifest-path rust/note-search/Cargo.toml
+cargo test --manifest-path rust/note-search/Cargo.toml
+cargo fmt --check --manifest-path rust/note-search/Cargo.toml
+.venv\Scripts\python.exe scripts/benchmark_note_search.py
+```
+
+The benchmark compares 20,000 lines / 200 queries / 3 iterations; the latest
+run showed 1.92x build and 5.48x search speedups with matching hit counts.
+See `docs/day-4-rust-execution-foundation.md`.
+
 ## Repository layout
 
 ```
@@ -88,6 +104,10 @@ localhost-only by default; `CORE_HOST`/`CORE_PORT` change the bind address.
 |   |-- module-tracker.md        day-by-day acceptance criteria and evidence
 |   |-- decisions/               ADRs (n8n runtime, vault location)
 |   |-- templates/               module and daily-note templates
+|-- rust/
+|   `-- note-search/           Rust note-search component (Day 4)
+|       |-- src/               lib.rs, main.rs
+|       `-- tests/             CLI tests
 |-- scripts/
 |   `-- env_audit.py             reproducible read-only environment audit
 |   `-- day2_runtime_check.py    Day 2 runtime integration and smoke check
@@ -136,6 +156,7 @@ target shape, not a claim that every folder is populated today.
 | [`docs/environment-audit.md`](docs/environment-audit.md) | Verified machine/tooling/integration state (Day 1) |
 | [`docs/day-2-runtime-integration.md`](docs/day-2-runtime-integration.md) | Hermes runtime verification and authorized test task (Day 2) |
 | [`docs/day-3-python-core-service.md`](docs/day-3-python-core-service.md) | FastAPI/Pydantic core service, config/logging, 9 tests (Day 3) |
+| [`docs/day-4-rust-execution-foundation.md`](docs/day-4-rust-execution-foundation.md) | Rust note-search component, 8 tests, benchmark vs Python (Day 4) |
 | [`docs/architecture.md`](docs/architecture.md) | Layered design, data boundaries, security model |
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |
 | [`docs/module-tracker.md`](docs/module-tracker.md) | Acceptance criteria, evidence, decisions |

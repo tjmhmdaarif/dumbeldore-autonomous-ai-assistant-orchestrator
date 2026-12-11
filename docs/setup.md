@@ -119,3 +119,21 @@ $env:CORE_ENVIRONMENT="production"
 The `.env` file is git-ignored; `.env.example` lists the names. The service
 keeps no database/auth/secrets yet; those are later modules. Do not expose it
 on the LAN or enable docs in production without a decision.
+
+## 9. Rust component (Day 4)
+
+The Rust component lives in `rust/note-search/` and uses the installed Rust
+1.89 toolchain. `target/` is git-ignored; `Cargo.lock` is committed.
+
+```powershell
+cargo build --release --manifest-path rust/note-search/Cargo.toml
+cargo test --manifest-path rust/note-search/Cargo.toml
+cargo fmt --check --manifest-path rust/note-search/Cargo.toml
+.venv\Scripts\python.exe scripts/benchmark_note_search.py
+```
+
+Run the binary directly with
+`rust\note-search\target\release\note-search.exe` (or `cargo run --release
+--manifest-path rust/note-search/Cargo.toml`). The component is a library +
+JSON CLI; it is not yet wired into the Python core. The benchmark writes under
+`tmp/` (git-ignored).
