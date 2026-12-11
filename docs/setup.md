@@ -81,3 +81,41 @@ A setup is only "working" when:
 4. Logs show no secret values.
 
 Record results in `docs/module-tracker.md` and the daily note.
+
+## 8. Core service (Day 3)
+
+The core service lives in `services/core/` and uses a project venv (Python
+3.13.18, created with uv). The system Python is 3.13.5 and the Hermes runtime
+is 3.14.9; do not use the pip-less Hermes runtime for the service.
+
+```powershell
+uv venv .venv --python 3.13
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m uvicorn services.core.main:app --reload
+.venv\Scripts\python.exe -m pytest -q
+```
+
+Environment variables (all optional; `CORE_` prefix):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CORE_APP_NAME` | `dumbeldore-core` | Service name |
+| `CORE_ENVIRONMENT` | `development` | `development`, `staging`, or `production` |
+| `CORE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
+| `CORE_HOST` | `127.0.0.1` | Bind address (localhost-only by default) |
+| `CORE_PORT` | `8000` | Bind port (1–65535) |
+| `CORE_VERSION` | `0.3.0` | API/service version |
+| `CORE_DOCS_ENABLED` | `true` | Enable `/docs` and `/openapi.json` |
+
+Run: `.venv\Scripts\python.exe -m uvicorn services.core.main:app --reload`.
+Health: `http://127.0.0.1:8000/health`; docs: `/docs`. `/redoc` is not
+mounted (404 by design). To run with production settings:
+
+```powershell
+$env:CORE_ENVIRONMENT="production"
+.venv\Scripts\python.exe -m uvicorn services.core.main:app --port 8010
+```
+
+The `.env` file is git-ignored; `.env.example` lists the names. The service
+keeps no database/auth/secrets yet; those are later modules. Do not expose it
+on the LAN or enable docs in production without a decision.

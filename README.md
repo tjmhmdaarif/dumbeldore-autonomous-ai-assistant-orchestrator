@@ -5,8 +5,8 @@ MVP, developed with AI assistance. This repo is the working record: a verified
 machine baseline, the architecture, the 30-day plan, and evidence that each
 day's module actually works.
 
-**Status:** Days 1–2 complete (2026-12-06 to 2026-12-07), pushed to GitHub
-(`main` @ `99618ff`). Remote:
+**Status:** Days 1–3 complete (2026-12-06 to 2026-12-11), pushed to GitHub
+(`main`). Remote:
 [tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator](https://github.com/tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator)
 
 **Mission:** 30 days, one tested module per day, ₹0/month, Python + Rust only
@@ -51,19 +51,37 @@ python scripts/day2_runtime_check.py   # Day 2 Hermes runtime integration check
 ```
 
 The audit prints versions, disk, GPU, Hermes/n8n/Obsidian availability and
-GitHub authentication. It never prints secret values.
+GitHub authentication. It never prints secret values. These checks use the
+system Python (3.13.5) and only the standard library.
+
+### Core service (Day 3)
+
+The service lives in `services/core/` and uses its own project venv (Python
+3.13.18, created with uv):
+
+```powershell
+uv venv .venv --python 3.13
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m uvicorn services.core.main:app --reload
+.venv\Scripts\python.exe -m pytest -q
+```
+
+Health: `http://127.0.0.1:8000/health` (docs at `/docs`). The service is
+localhost-only by default; `CORE_HOST`/`CORE_PORT` change the bind address.
 
 ## Repository layout
 
 ```
 |-- AGENTS.md                    rules and context for AI agents working here
 |-- README.md                    this file
+|-- requirements.txt             core service dependencies (Day 3)
 |-- .env.example                 variable names only, never values
 |-- .gitignore
 |-- docs/
 |   |-- architecture.md          layered design, data boundaries, security model
 |   |-- environment-audit.md     verified machine/tooling/integration state (Day 1)
 |   |-- day-2-runtime-integration.md | Hermes runtime verification and authorized test task (Day 2)
+|   |-- day-3-python-core-service.md | FastAPI/Pydantic core service, config/logging, 9 tests (Day 3)
 |   |-- setup.md                 reproducible setup and credential handling
 |   |-- ai-workflow.md           how to work with the AI assistant in this repo
 |   |-- 30-day-roadmap.md        the 30 daily modules and phase gates
@@ -74,12 +92,18 @@ GitHub authentication. It never prints secret values.
 |   `-- env_audit.py             reproducible read-only environment audit
 |   `-- day2_runtime_check.py    Day 2 runtime integration and smoke check
 |-- agent/                       orchestration, reasoning, memory, tools (later days)
-|-- services/                    API, execution, integrations (later days)
+|-- services/
+|   |-- core/                   FastAPI app factory, settings, JSON logs, schemas (Day 3)
+|   `-- ...                     API, execution, integrations (later days)
+|-- tests/
+|   |-- test_health.py           health/docs tests (Day 3)
+|   |-- test_config.py           settings validation tests (Day 3)
+|   |-- test_logging.py          JSON logging tests (Day 3)
+|   `-- ...                     unit/integration/permission/security (later days)
 |-- integrations/                obsidian, n8n, github, google, browser (later days)
 |-- automation/                  workflows, schedules, templates (later days)
 |-- saas/                        frontend/backend/tenant work starts Day 21
 |-- infrastructure/              docker/config/deployment (Day 5)
-|-- tests/                       unit/integration/permission/security tests
 |-- logs/                        local logs (git-ignored)
 ```
 
@@ -111,6 +135,7 @@ target shape, not a claim that every folder is populated today.
 | [`docs/ai-workflow.md`](docs/ai-workflow.md) | How to brief, review, and verify AI-assisted work |
 | [`docs/environment-audit.md`](docs/environment-audit.md) | Verified machine/tooling/integration state (Day 1) |
 | [`docs/day-2-runtime-integration.md`](docs/day-2-runtime-integration.md) | Hermes runtime verification and authorized test task (Day 2) |
+| [`docs/day-3-python-core-service.md`](docs/day-3-python-core-service.md) | FastAPI/Pydantic core service, config/logging, 9 tests (Day 3) |
 | [`docs/architecture.md`](docs/architecture.md) | Layered design, data boundaries, security model |
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |
 | [`docs/module-tracker.md`](docs/module-tracker.md) | Acceptance criteria, evidence, decisions |

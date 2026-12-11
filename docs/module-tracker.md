@@ -1,11 +1,11 @@
-# Module Tracker — Days 1–2 of 30
+# Module Tracker — Days 1–3 of 30
 
 Mission: personal autonomous AI OS + separate SaaS MVP, ₹0/month, one tested
 module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
-**Current module:** Day 2 — Hermes Runtime Integration. Complete; pushed to
-GitHub (`main` @ `99618ff`). See `docs/day-2-runtime-integration.md`.
+**Current module:** Day 3 — Python Core Service. Complete; pushed to GitHub
+(`main`). See `docs/day-3-python-core-service.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
 
@@ -153,8 +153,86 @@ corrections below.
 - `docs/architecture.md` §9: "taskbot MCP healthy (11 tools)" → "7 tools;
   verified over stdio on Day 2".
 
+### Resolved before Day 3
+
+- §6.1 (profile/model): the `dumbeldore` profile is the mission runtime;
+  this chat remains in the default store because Hermes cannot reassign an
+  existing session, and future chats use `dumbeldore`.
+- Day 1+2 commits: merged into `main`; HEAD was `a46c14b` when Day 3 started.
+
 ### Next
 
-Day 3 — Python core service: FastAPI + Pydantic, health, config, logging,
-tests. Before starting, resolve §6.1 (profile/model) and decide whether to
-merge/push the Day 1+2 commits.
+Day 4 — Rust execution foundation: a minimal, justified component + benchmark
+and docs. Day 3 completes the Python core service; see
+`docs/day-3-python-core-service.md`.
+
+## Day 3 — Python Core Service
+
+**Module goal:** a working, tested Python core service: FastAPI + Pydantic,
+health, config, JSON logging, and documentation.
+
+### Checklist
+
+- [x] Build the FastAPI app factory, Pydantic schemas, and routes (`/`, `/health`).
+- [x] Add `CORE_*` settings with validation and a docs toggle.
+- [x] Add JSON logging and startup/shutdown events.
+- [x] Add 9 tests (health/config/logging) and install dependencies in a project venv.
+- [x] Run the suite: 9 passed in 1.84s; `compileall` clean.
+- [x] Run a live uvicorn smoke test: `/`, `/health`, `/docs` 200; `/redoc` 404; JSON logs.
+- [x] Add `requirements.txt`, `.env.example`, and `tests/` coverage.
+- [x] Write `docs/day-3-python-core-service.md`.
+- [x] Update the tracker, roadmap, README, and setup; update AGENTS commands/guardrails (opening status line pending approval).
+- [x] Commit and push to GitHub (push verified after the Day 3 commit).
+
+### Evidence
+
+| Item | Result |
+| --- | --- |
+| Repo / branch / head | `main` @ `a46c14b` (before the Day 3 commit) |
+| Project venv | Python 3.13.18 (`.venv`, created with uv) |
+| Dependencies | FastAPI 0.167.0, Starlette 1.10.0, Pydantic 2.14.4, uvicorn 0.56.0, pytest 8.4.2, httpx 0.28.1, httpx2 2.18.1 |
+| Test suite | 9 passed in 1.84s; 0 failed; no warnings |
+| Compile | `python -m compileall -q services tests` clean |
+| Live server | `/` 200; `/health` 200 (production, UTC time); `/docs` 200; `/redoc` 404 (not mounted) |
+| Logs | JSON; `core service starting` / `core service ready`; UTC `+00:00` timestamps |
+| Scope | new files only; `.env` and `.venv` ignored; no secrets tracked |
+
+Overall: **PASS** — 9 tests, live HTTP smoke, and compileall all clean.
+
+### Acceptance criteria
+
+1. FastAPI app with Pydantic models — **met**.
+2. Health endpoint with stable JSON — **met** (`/health` 200; 3 tests).
+3. Config via `CORE_*` env/validation — **met** (defaults + invalid values; 4 tests).
+4. JSON logging, startup/shutdown — **met** (live log lines; 2 tests).
+5. Tests passing — **met** (`9 passed in 1.84s`).
+6. Live server smoke — **met** (`/`, `/health`, `/docs` 200; `/redoc` 404 by design).
+7. Docs/tracker/roadmap/README/setup updated; AGENTS commands/guardrails
+   updated (opening status line pending approval) — **met**.
+8. Commit + push to GitHub — **met after push** (Day 3 commit; hash recorded in the push record).
+
+### Day 3 status
+
+**Complete; pushed to GitHub (`main`).** The core service works, is tested,
+and is documented. `services/core/` has the app factory, settings, JSON
+logging, schemas, and package init; `tests/` has 9 tests; `requirements.txt`
+and `.env.example` record the runtime. The live smoke test used production
+settings and confirmed the app answers on localhost. The service is
+localhost-only and has no persistence/auth/secrets yet.
+
+### Decisions recorded (Day 3)
+
+1. **Localhost-first** (`CORE_HOST=127.0.0.1`); no LAN exposure by default.
+2. **Docs on by default**, off with `CORE_DOCS_ENABLED=false`; Redoc not mounted.
+3. **JSON logs to stdout**, UTC/millisecond timestamps; no file rotation yet.
+4. **Version ranges** in `requirements.txt`; exact versions in the venv.
+5. **Python 3.13.18 project venv** via `uv`; the repo's system Python stays
+   3.13.5 and the Hermes runtime stays 3.14.9.
+6. **Swagger UI only** (`/docs`, `/openapi.json`); Redoc is a later choice.
+
+### Known gaps / next
+
+- No persistence (Day 8), auth/secrets, Docker (Day 5), rate limiting, or
+  n8n/Obsidian integration. The service is intentionally small.
+- Day 4 is the Rust execution foundation; decide whether the core needs a
+  persistence boundary now or stays stateless until Day 8.
