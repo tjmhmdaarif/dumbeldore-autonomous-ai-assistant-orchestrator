@@ -8,10 +8,12 @@ verify, and document. You do not own the product decisions.
 
 A 30-day, ₹0/month build of a local-first personal AI OS (Hermes runtime,
 Obsidian second brain, local n8n, GitHub, Python with selective Rust) followed
-by a separate, isolated SaaS MVP. Days 1–2 are complete: Day 1 audit,
+by a separate, isolated SaaS MVP. Days 1–3 are complete: Day 1 audit,
 architecture, setup docs, roadmap, tracker, and a pushed remote repository;
 Day 2 Hermes runtime integration, a reproducible check, and a recorded
-authorized test task. The Day 2 commit is local; push is pending authorization.
+authorized test task; Day 3 a tested FastAPI/Pydantic core service with
+health, `CORE_*` config, JSON logging, 9 tests, and a live smoke test. The
+Day 3 commits are pushed (see `docs/module-tracker.md`).
 
 See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 `docs/module-tracker.md` before making changes.
@@ -19,8 +21,8 @@ See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 ## Stack and current reality
 
 - Windows 11 developer machine; Python 3.13 (system) / 3.14 (Hermes runtime);
-  Node 26; Rust 1.89 (optional, only with a measured justification); SQLite;
-  MCP client/server.
+  project venv Python 3.13.18 (`.venv`); Node 26; Rust 1.89 (optional, only
+  with a measured justification); SQLite; MCP client/server.
 - **Docker: not installed. n8n: not installed. Obsidian vault: not created yet
   (planned on E:). Gmail/Google: not configured.**
 - Disk: C: ~41 GiB free, E: ~65 GiB free. Keep large files/images on E:.

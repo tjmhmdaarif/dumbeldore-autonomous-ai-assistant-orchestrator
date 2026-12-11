@@ -181,7 +181,7 @@ health, config, JSON logging, and documentation.
 - [x] Run a live uvicorn smoke test: `/`, `/health`, `/docs` 200; `/redoc` 404; JSON logs.
 - [x] Add `requirements.txt`, `.env.example`, and `tests/` coverage.
 - [x] Write `docs/day-3-python-core-service.md`.
-- [x] Update the tracker, roadmap, README, and setup; update AGENTS commands/guardrails (opening status line pending approval).
+- [x] Update the tracker, roadmap, README, setup, and AGENTS status/stack lines.
 - [x] Commit and push to GitHub (push verified after the Day 3 commit).
 
 ### Evidence
@@ -208,8 +208,7 @@ Overall: **PASS** — 9 tests, live HTTP smoke, and compileall all clean.
 4. JSON logging, startup/shutdown — **met** (live log lines; 2 tests).
 5. Tests passing — **met** (`9 passed in 1.84s`).
 6. Live server smoke — **met** (`/`, `/health`, `/docs` 200; `/redoc` 404 by design).
-7. Docs/tracker/roadmap/README/setup updated; AGENTS commands/guardrails
-   updated (opening status line pending approval) — **met**.
+7. Docs/tracker/roadmap/README/setup/AGENTS updated — **met**.
 8. Commit + push to GitHub — **met** (`0e1f473`; `origin/main` @ `0e1f473`).
 
 ### Day 3 status
