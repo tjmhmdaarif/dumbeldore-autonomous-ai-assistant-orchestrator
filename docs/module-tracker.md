@@ -5,7 +5,10 @@ module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
 **Current module:** Day 4 — Rust Execution Foundation. Complete; pushed to GitHub
-(`main` @ `090aceb`). See `docs/day-4-rust-execution-foundation.md`.
+(`main` @ `3b06d4e`, the final record commit). See
+`docs/day-4-rust-execution-foundation.md`. Follow-ups closed on 2026-12-12:
+real-corpus calibration, tracker/AGENTS corrections, temp cleanup, and a
+README-linked interactive tour.
 
 ## Day 1 — Environment Audit and Project Foundation
 
@@ -256,7 +259,7 @@ docs, proving the Rust build/test workflow and a measured hot-path candidate.
 | Item | Result |
 | --- | --- |
 | Repo / branch / head | `main` @ `489ed56` (before the Day 4 commit) |
-| Day 4 commit / remote | `090aceb`; `origin/main` @ `090aceb` (clean) |
+| Day 4 commits / remote | implementation `090aceb`; final record `3b06d4e`; `origin/main` @ `3b06d4e` (clean) |
 | Rust toolchain | rustc/cargo 1.89.0 |
 | Component | `rust/note-search` v0.1.0; serde_json only |
 | Tests | 8 passed (4 library + 4 CLI); 0 failed |
@@ -277,14 +280,30 @@ Overall: **PASS** — 8 Rust tests, clean fmt/release build, benchmark parity.
 2. Build/test/format clean — **met** (8 passed; fmt clean; release build).
 3. Benchmark vs Python — **met** (1.92x build / 5.48x search; parity).
 4. Docs/tracker/roadmap/README/setup/AGENTS updated — **met**.
-5. Commit + push to GitHub — **met** (`090aceb`; `origin/main` @ `090aceb`).
+5. Commit + push to GitHub — **met** (`090aceb` implementation, `3b06d4e` record; `origin/main` @ `3b06d4e`).
 
 ### Day 4 status
 
-**Complete; pushed to GitHub (`main` @ `090aceb`).** The Rust note-search component works,
-is tested, and is benchmarked against a fair Python baseline. It is a library +
-JSON CLI, not yet wired into the Python core. The benchmark is a measured
-hot-path candidate on a synthetic corpus, not a general promise.
+**Complete; pushed to GitHub (`main` @ `3b06d4e`).** The Rust note-search component works,
+is tested, and is benchmarked against a fair Python baseline on two corpora:
+the synthetic 20,000-line set (1.92x build / 5.48x search) and a real
+1,210-line documentation corpus with 120 real queries (2.02x / 4.20x; parity).
+It is a library + JSON CLI, not yet wired into the Python core. The synthetic
+run remains a measured hot-path candidate; the real run is a calibration on
+project documentation, not personal Obsidian notes.
+
+### Follow-ups (2026-12-12)
+
+Closed after Day 4 was reported complete, on the developer's request:
+
+1. Real-corpus calibration: new `scripts/benchmark_real_corpus.py`, run on
+   `docs/` (1,210 non-empty lines; 120 real lines used as queries; 3 iterations).
+2. Tracker and AGENTS.md: head hash corrected to `3b06d4e`; stale "Days 1–3"
+   paragraph replaced with Days 1–4; the "stale paragraph" note removed.
+3. Temp hygiene: 36 leftover `note-search-*` files deleted from the system temp
+   directory; verified 0 remaining.
+4. README/AGENTS: `docs/visual-tour.html` (interactive, plain-language tour)
+   added and linked.
 
 ### Decisions recorded (Day 4)
 
@@ -299,6 +318,13 @@ hot-path candidate on a synthetic corpus, not a general promise.
 
 - No persisted index, fuzzy/semantic search, concurrency, or incremental updates.
 - Not wired into the Python core/Obsidian yet (Days 7/9).
-- Benchmark is synthetic/single run; calibrate with real notes.
-- CLI tests leave temp files under the system temp directory; cleanup later.
+- **Resolved 2026-12-12:** real-corpus calibration added
+  (`scripts/benchmark_real_corpus.py`; 1,210 lines / 120 real queries / 3
+  iterations: Rust 5.38 ms build, 6.73 ms search; Python 10.87 / 28.31 ms;
+  2.02x / 4.20x; parity at 30,693 hits). Remaining limitation: the corpus is
+  repo documentation, not personal notes, and is small — rerun with the real
+  Obsidian vault once it exists (Day 6+).
+- **Resolved 2026-12-12:** the 36 leftover CLI test temp files under the system
+  temp directory were deleted and verified at 0 remaining; benchmark inputs
+  and results stay under `tmp/` (git-ignored).
 - Day 5 is local infrastructure (Docker/fallback, volumes, health, recovery).

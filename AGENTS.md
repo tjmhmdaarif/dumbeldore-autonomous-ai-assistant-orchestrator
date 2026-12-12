@@ -8,12 +8,16 @@ verify, and document. You do not own the product decisions.
 
 A 30-day, ₹0/month build of a local-first personal AI OS (Hermes runtime,
 Obsidian second brain, local n8n, GitHub, Python with selective Rust) followed
-by a separate, isolated SaaS MVP. Days 1–3 are complete: Day 1 audit,
+by a separate, isolated SaaS MVP. Days 1–4 are complete: Day 1 audit,
 architecture, setup docs, roadmap, tracker, and a pushed remote repository;
 Day 2 Hermes runtime integration, a reproducible check, and a recorded
 authorized test task; Day 3 a tested FastAPI/Pydantic core service with
-health, `CORE_*` config, JSON logging, 9 tests, and a live smoke test. The
-Day 3 commits are pushed (see `docs/module-tracker.md`).
+health, `CORE_*` config, JSON logging, 9 tests, and a live smoke test; Day 4
+a minimal Rust `note-search` component (8 tests, clean fmt/release build) with
+a benchmark against Python — 1.92x build / 5.48x search on the synthetic
+20k-line corpus, and 2.02x / 4.20x on a real 1,210-line documentation corpus —
+plus a README-linked interactive tour. All Day 4 commits are pushed (`main` @
+`3b06d4e`; see `docs/module-tracker.md`).
 
 See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 `docs/module-tracker.md` before making changes.
@@ -37,7 +41,8 @@ See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 - `cargo test --manifest-path rust/note-search/Cargo.toml` — 8 Rust tests (library + CLI).
 - `cargo build --release --manifest-path rust/note-search/Cargo.toml` — release binary.
 - `cargo fmt --check --manifest-path rust/note-search/Cargo.toml` — formatting gate.
-- `.venv\Scripts\python.exe scripts/benchmark_note_search.py` — Rust vs Python benchmark.
+- `.venv\Scripts\python.exe scripts/benchmark_note_search.py` — synthetic 20k-line Rust vs Python benchmark.
+- `.venv\Scripts\python.exe scripts/benchmark_real_corpus.py` — real-Markdown corpus calibration (default: `docs/`).
 - `git status` / `git diff` — before and after changes.
 
 The core service is `services/core/` (FastAPI + Pydantic): `create_app`,
@@ -48,8 +53,8 @@ default; docs are enabled in development and can be disabled with
 The Rust component is `rust/note-search/` (note-search 0.1.0): tokenizer,
 inverted index, OR search/scoring, and a JSON CLI. It is a library + CLI, not
 yet wired into the Python core. `cargo fmt --check`, `cargo test`, and a release
-build must pass; `scripts/benchmark_note_search.py` compares it with a Python
-baseline.
+build must pass; `scripts/benchmark_note_search.py` and
+`scripts/benchmark_real_corpus.py` compare it with a Python baseline.
 
 ## Conventions
 
@@ -94,7 +99,9 @@ baseline.
 - Do not expose the core service on the LAN, enable docs in production, or add
   credentials/secrets to it without a decision.
 - Do not add Rust without a measured justification; Day 4's benchmark is the
-  reference, and real-corpus calibration is still owed.
+  reference. Real-corpus calibration is complete for project docs
+  (1,210 lines / 120 real queries); personal Obsidian notes remain an optional
+  later check, not a blocker.
 
 ## Pointers
 
@@ -102,11 +109,18 @@ baseline.
 - `docs/setup.md` — setup and credential handling.
 - `docs/ai-workflow.md` — briefing, review, verification, evidence.
 - `docs/module-tracker.md` — current module and acceptance criteria.
+- `docs/visual-tour.html` — interactive, plain-language tour of the project
+  (linked from the README).
 
 ## Day 4 status (2026-12-11)
 
 Days 1–4 are complete. The Rust `note-search` component (`rust/note-search/`)
-has 8 passing tests, a clean fmt/release build, and a benchmark vs a fair Python
-baseline (1.92x build / 5.48x search; hit-count parity). The Day 4 commits are
-pushed. This section is authoritative; the "Days 1–3" paragraph above is stale
-and should be replaced when the protected-file approval is available.
+has 8 passing tests, a clean fmt/release build, and two benchmarks: the
+synthetic 20,000-line corpus (1.92x build / 5.48x search) and a real 1,210-line
+documentation corpus with 120 real queries (2.02x / 4.20x; hit-count parity).
+The Day 4 commits are pushed (`main` @ `3b06d4e`). On 2026-12-12 the Day 4
+loose ends were closed: the tracker's stale head hash and the "Days 1–3"
+paragraph were corrected, the 36 leftover CLI temp files were removed from the
+system temp directory, a real-corpus benchmark script was added, and a
+plain-language interactive tour (`docs/visual-tour.html`) was linked from the
+README.

@@ -6,7 +6,7 @@ machine baseline, the architecture, the 30-day plan, and evidence that each
 day's module actually works.
 
 **Status:** Days 1–4 complete (2026-12-06 to 2026-12-11), pushed to GitHub
-(`main` @ `090aceb`). Remote:
+(last pushed `3b06d4e`). Remote:
 [tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator](https://github.com/tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator)
 
 **Mission:** 30 days, one tested module per day, ₹0/month, Python + Rust only
@@ -16,6 +16,14 @@ of truth, local n8n for automation, GitHub for history.
 See [`docs/module-tracker.md`](docs/module-tracker.md) for the authoritative
 checklist and evidence, and [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md)
 for the full plan.
+
+### Interactive tour (no install)
+
+Open [`docs/visual-tour.html`](docs/visual-tour.html) in any browser for a
+visual, plain-language walkthrough: click through the request flow, follow a
+sample request, explore Days 1–4, and pick any of Days 5–30 to see what it
+means. It is a static page — no server, no account, and nothing leaves your
+machine.
 
 ## What this is / is not
 
@@ -53,6 +61,9 @@ python scripts/day2_runtime_check.py   # Day 2 Hermes runtime integration check
 The audit prints versions, disk, GPU, Hermes/n8n/Obsidian availability and
 GitHub authentication. It never prints secret values. These checks use the
 system Python (3.13.5) and only the standard library.
+
+To see the project visually, open [`docs/visual-tour.html`](docs/visual-tour.html)
+in a browser — no server or install needed.
 
 ### Core service (Day 3)
 
@@ -98,6 +109,8 @@ See `docs/day-4-rust-execution-foundation.md`.
 |   |-- environment-audit.md     verified machine/tooling/integration state (Day 1)
 |   |-- day-2-runtime-integration.md | Hermes runtime verification and authorized test task (Day 2)
 |   |-- day-3-python-core-service.md | FastAPI/Pydantic core service, config/logging, 9 tests (Day 3)
+|   |-- day-4-rust-execution-foundation.md | Rust note-search component, 8 tests, benchmark vs Python (Day 4)
+|   |-- visual-tour.html           interactive plain-language tour (flow, Days 1–4, roadmap)
 |   |-- setup.md                 reproducible setup and credential handling
 |   |-- ai-workflow.md           how to work with the AI assistant in this repo
 |   |-- 30-day-roadmap.md        the 30 daily modules and phase gates
@@ -111,6 +124,7 @@ See `docs/day-4-rust-execution-foundation.md`.
 |-- scripts/
 |   `-- env_audit.py             reproducible read-only environment audit
 |   `-- day2_runtime_check.py    Day 2 runtime integration and smoke check
+|   `-- benchmark_real_corpus.py real-Markdown corpus calibration for the Rust search
 |-- agent/                       orchestration, reasoning, memory, tools (later days)
 |-- services/
 |   |-- core/                   FastAPI app factory, settings, JSON logs, schemas (Day 3)
@@ -157,6 +171,7 @@ target shape, not a claim that every folder is populated today.
 | [`docs/day-2-runtime-integration.md`](docs/day-2-runtime-integration.md) | Hermes runtime verification and authorized test task (Day 2) |
 | [`docs/day-3-python-core-service.md`](docs/day-3-python-core-service.md) | FastAPI/Pydantic core service, config/logging, 9 tests (Day 3) |
 | [`docs/day-4-rust-execution-foundation.md`](docs/day-4-rust-execution-foundation.md) | Rust note-search component, 8 tests, benchmark vs Python (Day 4) |
+| [`docs/visual-tour.html`](docs/visual-tour.html) | Interactive, plain-language tour (flow, Days 1–4, Days 5–30) |
 | [`docs/architecture.md`](docs/architecture.md) | Layered design, data boundaries, security model |
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |
 | [`docs/module-tracker.md`](docs/module-tracker.md) | Acceptance criteria, evidence, decisions |

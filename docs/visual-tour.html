@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dumbeldore — a personal AI OS, explained</title>
+<style>
+  :root {
+    --bg: var(--background, #f6f8fb);
+    --fg: var(--foreground, #101820);
+    --muted: var(--muted-foreground, #52606d);
+    --card: var(--card, #ffffff);
+    --border: var(--border, #dbe2ea);
+    --accent: var(--accent, #2563eb);
+    --accent-soft: color-mix(in srgb, var(--accent, #2563eb) 12%, transparent);
+    --good: #0f7b4f;
+    --good-soft: color-mix(in srgb, #0f7b4f 12%, transparent);
+    --warn: #9a5b00;
+    --warn-soft: color-mix(in srgb, #9a5b00 12%, transparent);
+    --shadow: 0 1px 2px rgba(16, 24, 32, .06), 0 8px 24px rgba(16, 24, 32, .06);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --fg: #e8edf3;
+      --muted: #9aa7b4;
+      --card: #141b23;
+      --border: #24303c;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+      --good: #4ade80;
+      --good-soft: color-mix(in srgb, #4ade80 14%, transparent);
+      --warn: #fbbf24;
+      --warn-soft: color-mix(in srgb, #fbbf24 14%, transparent);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 22px 64px; }
+  h1, h2, h3 { line-height: 1.2; letter-spacing: -.01em; margin: 0 0 .4em; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
+  h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+  h3 { font-size: 1.05rem; }
+  p { margin: 0 0 1em; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); }
+  .kicker { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  small { font-size: .85rem; }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    padding: 10px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 9px; flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--accent), #7c3aed);
+    position: relative;
+  }
+  .logo::after {
+    content: ""; position: absolute; inset: 8px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, .9);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .pill strong { color: var(--fg); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+
+  .hero { padding: 18px 0 8px; }
+  .hero .lead { font-size: clamp(1.02rem, 1.6vw, 1.18rem); color: var(--muted); max-width: 62ch; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 6px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; min-width: 132px; box-shadow: var(--shadow);
+  }
+  .stat b { display: block; font-size: 1.25rem; letter-spacing: -.02em; }
+  .stat span { font-size: .8rem; color: var(--muted); }
+
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+  nav.toc a {
+    text-decoration: none; font-size: .88rem; font-weight: 600;
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--fg);
+  }
+  nav.toc a:hover { border-color: var(--accent); }
+
+  section { margin-top: 44px; scroll-margin-top: 18px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-bottom: 12px; }
+  .section-head h2 { margin: 0; }
+  .section-head .note { color: var(--muted); font-size: .92rem; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 14px; }
+  .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+  /* Flow diagram */
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px;
+    margin: 16px 0 8px;
+  }
+  .node {
+    flex: 1 1 160px; min-width: 150px; text-align: left; cursor: pointer;
+    background: var(--card); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; font: inherit; box-shadow: var(--shadow);
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+  }
+  .node:hover, .node:focus-visible { border-color: var(--accent); outline: none; transform: translateY(-1px); }
+  .node[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .node .ico { font-size: 1.25rem; line-height: 1; }
+  .node .name { display: block; font-weight: 700; margin: 6px 0 2px; }
+  .node .role { display: block; font-size: .82rem; color: var(--muted); }
+  .connector {
+    align-self: center; color: var(--muted); font-size: 1.1rem; padding: 0 2px;
+  }
+  @media (max-width: 720px) {
+    .connector { display: none; }
+    .flow { flex-direction: column; }
+    .node { flex: 0 0 auto; }
+  }
+
+  .node-detail {
+    margin-top: 14px; padding: 16px 18px; border-left: 4px solid var(--accent);
+    background: var(--accent-soft); border-radius: 12px;
+  }
+  .node-detail p:last-child { margin-bottom: 0; }
+
+  .demo { margin-top: 14px; }
+  .demo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn {
+    font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+    padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--fg);
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+
+  .stages { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stage {
+    font-size: .82rem; padding: 7px 11px; border-radius: 999px;
+    border: 1px dashed var(--border); color: var(--muted); background: transparent;
+  }
+  .stage.live {
+    border-style: solid; border-color: var(--accent); color: var(--fg);
+    background: var(--accent-soft); font-weight: 600;
+  }
+  .stage.done { border-style: solid; border-color: var(--good); color: var(--good); background: var(--good-soft); }
+  .result {
+    margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--card); font-size: .92rem;
+  }
+  .result .label { font-weight: 700; }
+
+  /* Day cards */
+  .day-card { display: flex; flex-direction: column; gap: 8px; }
+  .day-card .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .day-card .num {
+    font-size: .78rem; font-weight: 800; letter-spacing: .04em;
+    background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 3px 7px;
+  }
+  .tag {
+    font-size: .74rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    margin-left: auto;
+  }
+  .tag.done { color: var(--good); background: var(--good-soft); }
+  .tag.next { color: var(--warn); background: var(--warn-soft); }
+  .day-card h3 { margin: 0; }
+  .day-card p { margin: 0; font-size: .92rem; color: var(--muted); }
+  .evidence { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; }
+  .evidence b { color: var(--fg); }
+
+  /* Days 5-30 */
+  .phase { margin-top: 18px; }
+  .phase h3 { font-size: .95rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: .84rem; text-align: left; cursor: pointer;
+    padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--fg); max-width: 260px;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .chip b { display: block; font-size: .74rem; color: var(--muted); font-weight: 700; }
+  .chip .t { display: block; font-weight: 600; }
+
+  .day-detail { margin-top: 14px; }
+  .day-detail .kicker { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .day-detail h3 { margin: 4px 0 6px; }
+  .day-detail p { margin: 0; color: var(--muted); }
+
+  .rules { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .rule .n { font-weight: 800; color: var(--accent); font-size: .85rem; }
+  .rule h3 { margin: 4px 0 4px; font-size: 1rem; }
+  .rule p { margin: 0; font-size: .9rem; color: var(--muted); }
+
+  .foot {
+    margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: .84rem;
+    display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between;
+  }
+  .foot a { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span> Dumbeldore</div>
+    <div class="pill"><span class="dot" aria-hidden="true"></span> Day <strong>4</strong> of 30 · <strong id="statDone">4</strong> modules done</div>
+  </div>
+
+  <header class="hero">
+    <h1>A personal AI operating system — explained without the jargon.</h1>
+    <p class="lead">
+      Dumbeldore is a 30-day project to build a helpful assistant that lives on your own
+      machine: it reads your notes, runs tasks, and keeps a record — with no monthly bill and
+      no finished-product claims. Here is what exists today, what it means, and what comes next.
+    </p>
+    <div class="stats">
+      <div class="stat"><b>4 / 30</b><span>days completed and verified</span></div>
+      <div class="stat"><b>₹0 / month</b><span>local-first, no paid services</span></div>
+      <div class="stat"><b>17</b><span>tests passing (9 Python + 8 Rust)</span></div>
+    </div>
+
+    <nav class="toc" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#done">What's built (Days 1–4)</a>
+      <a href="#next">What's next (Days 5–30)</a>
+      <a href="#rules">Ground rules</a>
+    </nav>
+  </header>
+
+  <section id="how">
+    <div class="section-head">
+      <h2>How a request flows</h2>
+      <span class="note">Click any step to see what it means. The demo below is illustrative, not a live assistant.</span>
+    </div>
+
+    <div class="flow" role="group" aria-label="Request flow">
+      <button class="node" type="button" data-node="you" aria-pressed="false">
+        <span class="ico" aria-hidden="true">🗣️</span>
+        <span class="name">You</span>
+        <span class="role">Plain language, no commands</span>
+      </button>
+      <div class="connector" aria-hidden="true">→</div>
+      <button class="node" type="button" data-node="assistant" aria-pressed="false">
+        <span class="ico" aria-hidden="true">🧠</span>
+        <span class="name">Dumbeldore</span>
+        <span class="role">Plans, uses tools, checks work</span>
+      </button>
+      <div class="connector" aria-hidden="true">→</div>
+      <button class="node" type="button" data-node="files" aria-pressed="false">
+        <span class="ico" aria-hidden="true">📁</span>
+        <span class="name">Your files &amp; notes</span>
+        <span class="role">Local, protected, only what's allowed</span>
+      </button>
+      <div class="connector" aria-hidden="true">→</div>
+      <button class="node" type="button" data-node="answer" aria-pressed="false">
+        <span class="ico" aria-hidden="true">✅</span>
+        <span class="name">The answer</span>
+        <span class="role">A result plus proof it worked</span>
+      </button>
+    </div>
+
+    <div class="node-detail card" id="nodeDetail" role="status" aria-live="polite">
+      <div class="kicker" style="font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">Try it</div>
+      <p style="margin:6px 0 0">Click a step above — or run a sample request below.</p>
+    </div>
+
+    <div class="demo card" style="margin-top:14px">
+      <h3 style="margin-top:0">Follow a sample request</h3>
+      <div class="demo-actions">
+        <button class="btn primary" type="button" data-demo="notes">“What did I decide about the budget?”</button>
+        <button class="btn" type="button" data-demo="file">“Find the file I mentioned last week.”</button>
+        <button class="btn" type="button" data-demo="report">“Prepare my daily report.”</button>
+        <button class="btn" type="button" id="resetDemo">Reset</button>
+      </div>
+      <div class="stages" id="stages" aria-hidden="true">
+        <span class="stage">1 · You ask</span>
+        <span class="stage">2 · Assistant plans</span>
+        <span class="stage">3 · Tools &amp; notes</span>
+        <span class="stage">4 · Answer</span>
+      </div>
+      <div class="result" id="demoResult" style="margin-top:12px">
+        <span class="label">Idle.</span> Pick a sample to see the path a request takes.
+      </div>
+    </div>
+  </section>
+
+  <section id="done">
+    <div class="section-head">
+      <h2>What's built — Days 1–4</h2>
+      <span class="note">Each day was tested, documented, and committed. Plain English first, evidence second.</span>
+    </div>
+
+    <div class="grid cols-2">
+      <article class="card day-card">
+        <div class="top"><span class="num">DAY 1</span><span class="tag done">Done</span></div>
+        <h3>Know the machine, set the rules</h3>
+        <p>Audited the computer (OS, Python, Rust, disk, GPU, GitHub), documented the architecture, and created a private repo with a 30-day plan.</p>
+        <div class="evidence"><b>Evidence:</b> environment audit, architecture docs, ADRs for the n8n and vault decisions, baseline commit.</div>
+      </article>
+
+      <article class="card day-card">
+        <div class="top"><span class="num">DAY 2</span><span class="tag done">Done</span></div>
+        <h3>Prove the AI runtime works</h3>
+        <p>Verified the assistant runtime, its tools and permissions, and ran an authorized end-to-end test task with a verifiable result.</p>
+        <div class="evidence"><b>Evidence:</b> 13 checks passed, 0 failed; a smoke task with a stable checksum; scope guard confirmed nothing unintended changed.</div>
+      </article>
+
+      <article class="card day-card">
+        <div class="top"><span class="num">DAY 3</span><span class="tag done">Done</span></div>
+        <h3>A small local service</h3>
+        <p>Built a FastAPI/Pydantic service with health checks, safe configuration, JSON logs, and documentation — localhost-only by default.</p>
+        <div class="evidence"><b>Evidence:</b> 9 tests passed in 1.84s, live HTTP smoke passed (`/`, `/health`, `/docs` 200; `/redoc` 404 by design).</div>
+      </article>
+
+      <article class="card day-card">
+        <div class="top"><span class="num">DAY 4</span><span class="tag done">Done</span></div>
+        <h3>A fast search component, measured</h3>
+        <p>Added a small Rust note-search component (tokenizer + inverted index) with a CLI and tests, then benchmarked it against Python on two corpora.</p>
+        <div class="evidence"><b>Evidence:</b> 8 tests pass, clean fmt/release build; synthetic 1.92x build / 5.48x search; real docs 2.02x / 4.20x with identical hit counts.</div>
+      </article>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">Why Rust at all?</h3>
+      <p style="margin:0">
+        Some jobs are too slow in an interpreted language, so a small part of the system is written in
+        Rust. The idea is to keep the easy parts in Python and move only the measured hot path — here,
+        search — to Rust. The benchmark exists to prove that choice instead of assuming it.
+      </p>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="section-head">
+      <h2>What's next — Days 5–30</h2>
+      <span class="note">One module per day. Click a day to see what it means in plain English. Day 5 is next.</span>
+    </div>
+    <div id="phases"></div>
+    <div class="day-detail card" id="dayDetail" role="status" aria-live="polite">
+      <div class="kicker">Next up</div>
+      <h3>Day 5 — Local infrastructure</h3>
+      <p>A repeatable setup that starts the local stack (containers or a documented fallback), with volumes, health checks, and recovery.</p>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="section-head">
+      <h2>Ground rules that keep it honest</h2>
+      <span class="note">These are the rules the assistant follows in this repo.</span>
+    </div>
+    <div class="rules">
+      <div class="card rule">
+        <div class="n">RULE 1</div>
+        <h3>₹0/month</h3>
+        <p>No paid APIs, services, storage, or hosting without explicit approval. Local tools and free tiers only.</p>
+      </div>
+      <div class="card rule">
+        <div class="n">RULE 2</div>
+        <h3>Verified, not claimed</h3>
+        <p>Tests and commands must actually run. If something is missing or broken, say so instead of guessing.</p>
+      </div>
+      <div class="card rule">
+        <div class="n">RULE 3</div>
+        <h3>One module per day</h3>
+        <p>A day is done only when its acceptance criteria pass — not when time runs out.</p>
+      </div>
+      <div class="card rule">
+        <div class="n">RULE 4</div>
+        <h3>Personal and SaaS stay separate</h3>
+        <p>No customer data in the personal workspace; no personal data exposed to tenants. Credentials never live in this repo.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Built with AI assistance · claims are backed by runs and commits · updated 2026-12-12</span>
+    <span>
+      <a href="README.md">README</a> ·
+      <a href="docs/module-tracker.md">Tracker</a> ·
+      <a href="docs/architecture.md">Architecture</a> ·
+      <a href="docs/day-4-rust-execution-foundation.md">Day 4 notes</a>
+    </span>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var nodeDetails = {
+    you: {
+      kicker: "You",
+      title: "You ask, in plain language",
+      text: "You type or say what you want. No commands to memorize and no special format required — the assistant is meant to interpret the intent."
+    },
+    assistant: {
+      kicker: "Dumbeldore",
+      title: "The assistant plans and checks",
+      text: "It breaks the request into steps, picks the right tools, and verifies the result before reporting. Its behavior is bounded by written rules (see AGENTS.md), including permission levels and a ban on inventing results."
+    },
+    files: {
+      kicker: "Your data",
+      title: "Your notes and files stay yours",
+      text: "Notes, code, and documents live on your machine or your own accounts. The assistant reads only what it is allowed to, keeps personal and SaaS data separate, and never commits secrets."
+    },
+    answer: {
+      kicker: "The result",
+      title: "You get an answer — and evidence",
+      text: "A response, a draft, a file, or a checklist, ideally with proof that it worked (tests passed, a commit hash, a verified response). If it can't be verified, it says so."
+    }
+  };
+
+  var demos = {
+    notes: {
+      stages: [true, true, true, false],
+      text: "The assistant would search your notes for budget-related entries, summarize the decisions, and answer. In this build, note search exists as a tested Rust component; the Obsidian integration is Day 7."
+    },
+    file: {
+      stages: [true, true, true, false],
+      text: "The assistant would search files and notes by name and content, then point you to the exact match. File and note search are being added in Days 7–9."
+    },
+    report: {
+      stages: [true, true, false, false],
+      text: "The assistant would gather the day's items, run a scheduled workflow, and deliver a report. Scheduled automation and n8n integration are planned for Days 10 and 19."
+    }
+  };
+
+  var phases = [
+    {
+      name: "Coming next — Day 5",
+      days: [
+        [5, "Local infrastructure", "A repeatable setup that starts the local stack (containers or a documented fallback), with volumes, health checks, and recovery."]
+      ]
+    },
+    {
+      name: "Phase 2 — Memory and automation (Days 6–10)",
+      days: [
+        [6, "Obsidian vault", "Create a personal notes vault safely, without touching existing notes."],
+        [7, "Obsidian integration", "Read and safely update notes, including links and metadata."],
+        [8, "Persistent memory", "Remember conversations and project context locally, with backups."],
+        [9, "Hybrid retrieval", "Find the right notes by keyword, metadata, links, and optional meaning."],
+        [10, "n8n integration", "Connect the automation tool and run one verified test workflow."]
+      ]
+    },
+    {
+      name: "Phase 3 — Autonomy and integrations (Days 11–15)",
+      days: [
+        [11, "Model router", "Switch AI models automatically, with timeouts, retries, and fallbacks."],
+        [12, "Tools and permissions", "Use tools only with the right permissions and approval when needed."],
+        [13, "GitHub integration", "Prepare commits and push safely, verifying results and protecting secrets."],
+        [14, "Email reporting", "Send a daily report from an authorized account, with verified delivery."],
+        [15, "Google ecosystem", "Evaluate and connect the useful Google apps (Drive, Docs, Calendar, Keep)."]
+      ]
+    },
+    {
+      name: "Phase 4 — Proactive intelligence (Days 16–20)",
+      days: [
+        [16, "Automation library", "Ready-made automations: reports, alerts, note sync, reminders."],
+        [17, "Browser and research", "Search, summarize, capture sources, and write to notes safely."],
+        [18, "Proactive task manager", "Track priorities and deadlines; flag what is overdue or blocked."],
+        [19, "Scheduled intelligence", "Daily briefing, evening summary, weekly review — no duplicates."],
+        [20, "Learning automation", "Capture videos and turn them into linked learning notes."]
+      ]
+    },
+    {
+      name: "Phase 5 — SaaS development (Days 21–25)",
+      days: [
+        [21, "SaaS discovery", "Study product ideas, recommend one, and get approval before building."],
+        [22, "SaaS foundation", "Build the isolated app: frontend, backend, auth, and data separation."],
+        [23, "Core SaaS feature", "One complete user journey with the AI workflow, end to end."],
+        [24, "Multi-tenant isolation", "Keep tenants' data strictly separate, with tests proving it."],
+        [25, "UX and deployment", "Onboarding, settings, error states, and a verified free-tier deploy."]
+      ]
+    },
+    {
+      name: "Phase 6 — Hardening and delivery (Days 26–30)",
+      days: [
+        [26, "Security audit", "Audit secrets, permissions, file access, and isolation; fix findings."],
+        [27, "Stress and reliability", "Test failures, restarts, network loss, and backup restore."],
+        [28, "Optimization", "Make it faster and lighter: model routes, latency, retrieval."],
+        [29, "End-to-end integration", "One journey: request → retrieval → task → automation → result → notes → GitHub → email."],
+        [30, "Final delivery", "Verify critical modules, fix blockers, hand over docs, and plan what's next."]
+      ]
+    }
+  ];
+
+  var selectedDay = null;
+
+  function setNode(name) {
+    var detail = document.getElementById("nodeDetail");
+    if (!name) {
+      detail.innerHTML = '<div class="kicker" style="font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">Try it</div>' +
+        '<p style="margin:6px 0 0">Click a step above — or run a sample request below.</p>';
+      document.querySelectorAll(".node").forEach(function (n) { n.setAttribute("aria-pressed", "false"); });
+      return;
+    }
+    var d = nodeDetails[name];
+    if (!d) return;
+    detail.innerHTML = '<div class="kicker" style="font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">' + d.kicker + "</div>" +
+      "<h3 style='margin:4px 0 4px'>" + d.title + "</h3>" +
+      "<p style='margin:0'>" + d.text + "</p>";
+    document.querySelectorAll(".node").forEach(function (n) {
+      n.setAttribute("aria-pressed", String(n.getAttribute("data-node") === name));
+    });
+  }
+
+  function setStages(active) {
+    var stages = document.getElementById("stages").children;
+    for (var i = 0; i < stages.length; i++) {
+      stages[i].classList.remove("live", "done");
+      if (active && i < active.length) {
+        stages[i].classList.toggle("live", Boolean(active[i]));
+      }
+    }
+  }
+
+  function runDemo(name) {
+    var d = demos[name];
+    if (!d) return;
+    var result = document.getElementById("demoResult");
+    setStages(d.stages);
+    result.innerHTML = '<span class="label">Illustrative path.</span> ' + d.text;
+  }
+
+  function resetDemo() {
+    setStages(null);
+    document.getElementById("demoResult").innerHTML =
+      '<span class="label">Idle.</span> Pick a sample to see the path a request takes.';
+  }
+
+  function selectDay(day) {
+    selectedDay = day;
+    var phasesEl = document.getElementById("phases");
+    phasesEl.querySelectorAll(".chip").forEach(function (c) {
+      c.setAttribute("aria-pressed", String(Number(c.getAttribute("data-day")) === day));
+    });
+    var item = null;
+    phasesEl.querySelectorAll(".chip").forEach(function (c) {
+      if (Number(c.getAttribute("data-day")) === day) item = c;
+    });
+    if (!item) return;
+    var title = item.querySelector(".t").textContent;
+    var detail = document.getElementById("dayDetail");
+    detail.innerHTML =
+      '<div class="kicker">Day ' + day + "</div>" +
+      "<h3>" + title + "</h3>" +
+      "<p>" + item.getAttribute("data-detail") + "</p>";
+  }
+
+  document.querySelectorAll(".node").forEach(function (node) {
+    node.addEventListener("click", function () { setNode(node.getAttribute("data-node")); });
+  });
+
+  document.querySelectorAll("[data-demo]").forEach(function (btn) {
+    btn.addEventListener("click", function () { runDemo(btn.getAttribute("data-demo")); });
+  });
+  document.getElementById("resetDemo").addEventListener("click", resetDemo);
+
+  var phasesEl = document.getElementById("phases");
+  phasesEl.innerHTML = phases.map(function (phase) {
+    var chips = phase.days.map(function (d) {
+      return '<button class="chip" type="button" data-day="' + d[0] + '" data-detail="' +
+        escapeAttr(d[2]) + '" aria-pressed="false"><b>DAY ' + d[0] + "</b><span class='t'>" +
+        d[1] + "</span></button>";
+    }).join("");
+    return '<div class="phase"><h3>' + phase.name + '</h3><div class="chips">' + chips + "</div></div>";
+  }).join("");
+
+  function escapeAttr(s) {
+    return s.replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+
+  phasesEl.addEventListener("click", function (e) {
+    var chip = e.target.closest(".chip");
+    if (chip) selectDay(Number(chip.getAttribute("data-day")));
+  });
+
+  // Keep the header counter in sync with reality (Days 1-4 are done).
+  document.getElementById("statDone").textContent = "4";
+})();
+</script>
+</body>
+</html>
