@@ -5,7 +5,8 @@ module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
 **Current module:** Day 4 — Rust Execution Foundation. Complete; pushed to GitHub
-(`main` @ `3b06d4e`, the final record commit). See
+(`main` @ `32ebdc5`, which includes the Day 4 record commit `3b06d4e` and the
+2026-12-12 follow-ups). See
 `docs/day-4-rust-execution-foundation.md`. Follow-ups closed on 2026-12-12:
 real-corpus calibration, tracker/AGENTS corrections, temp cleanup, and a
 README-linked interactive tour.
