@@ -1,0 +1,42 @@
+# Local infrastructure for the core service (Day 5).
+#
+# STATUS: NOT EXECUTED. Docker is not installed on the development machine, so
+# this file is the target configuration for when Docker is available. The tested
+# path is the process fallback: scripts/infra.py (see
+# docs/day-5-local-infrastructure.md). Do not treat this file as verified.
+#
+# Security: the service binds to 127.0.0.1 only. No ports are published on the
+# LAN. data/ and logs/ are bind-mounted so backups and restarts keep them.
+
+name: dumbeldore
+
+services:
+  core:
+    image: python:3.13-slim
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - pip install --no-cache-dir -r requirements.txt && exec python -m uvicorn services.core.main:app --host 0.0.0.0 --port 8000
+    environment:
+      CORE_ENVIRONMENT: development
+      CORE_LOG_LEVEL: INFO
+      CORE_HOST: 0.0.0.0
+      CORE_PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../:/app
+      - ../data:/app/data
+      - ../logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s

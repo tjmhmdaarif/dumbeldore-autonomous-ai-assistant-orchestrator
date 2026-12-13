@@ -35,6 +35,9 @@ Cargo.lock.bak
 *.sqlite
 *.sqlite3
 *.db-journal
+data/*
+!data/.gitkeep
+backups/
 logs/
 tmp/
 .cache/
