@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12 (IST)
 **Status:** Complete on the tested fallback path. The Docker Compose file is
-target-only and was **not executed** (Docker is not installed).
+target-only and was **not executed** (Docker is not installed). The YAML parses cleanly with PyYAML (one service: `core`), but `docker compose` itself was not run.
 **Module:** `scripts/infra.py` process fallback, `infrastructure/docker-compose.yml`,
 backup/restore, and a full recovery drill.
 
