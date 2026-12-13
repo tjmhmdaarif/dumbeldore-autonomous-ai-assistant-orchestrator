@@ -5,8 +5,8 @@ MVP, developed with AI assistance. This repo is the working record: a verified
 machine baseline, the architecture, the 30-day plan, and evidence that each
 day's module actually works.
 
-**Status:** Days 1–4 complete (2026-12-06 to 2026-12-11), pushed to GitHub
-(`main` @ `32ebdc5`, including the Day 4 follow-ups). Remote:
+**Status:** Days 1–5 complete (2026-12-06 to 2026-12-12), pushed to GitHub
+(`main` @ `1e87869` implementation plus the Day 5 record commit). Remote:
 [tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator](https://github.com/tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator)
 
 **Mission:** 30 days, one tested module per day, ₹0/month, Python + Rust only
@@ -64,6 +64,22 @@ system Python (3.13.5) and only the standard library.
 
 To see the project visually, open [`docs/visual-tour.html`](docs/visual-tour.html)
 in a browser — no server or install needed.
+
+### Local infrastructure (Day 5)
+
+Docker is not installed, so Day 5 uses a tested process fallback:
+
+```powershell
+.venv\Scripts\python.exe scripts/infra.py doctor
+.venv\Scripts\python.exe scripts/infra.py up
+.venv\Scripts\python.exe scripts/infra.py status
+.venv\Scripts\python.exe scripts/infra.py drill
+.venv\Scripts\python.exe scripts/infra.py stop
+```
+
+`backup` and `restore` zip/extract `data/` and `logs/`. `infrastructure/docker-compose.yml`
+is the target container config and was **not executed**. See
+`docs/day-5-local-infrastructure.md`.
 
 ### Core service (Day 3)
 
@@ -125,6 +141,7 @@ See `docs/day-4-rust-execution-foundation.md`.
 |   `-- env_audit.py             reproducible read-only environment audit
 |   `-- day2_runtime_check.py    Day 2 runtime integration and smoke check
 |   `-- benchmark_real_corpus.py real-Markdown corpus calibration for the Rust search
+|   `-- infra.py                 Day 5 fallback: up/health/backup/restore/drill
 |-- agent/                       orchestration, reasoning, memory, tools (later days)
 |-- services/
 |   |-- core/                   FastAPI app factory, settings, JSON logs, schemas (Day 3)
@@ -133,6 +150,7 @@ See `docs/day-4-rust-execution-foundation.md`.
 |   |-- test_health.py           health/docs tests (Day 3)
 |   |-- test_config.py           settings validation tests (Day 3)
 |   |-- test_logging.py          JSON logging tests (Day 3)
+|   `-- test_infra.py             Day 5 infrastructure helpers (backup/restore/probe/PID)
 |   `-- ...                     unit/integration/permission/security (later days)
 |-- integrations/                obsidian, n8n, github, google, browser (later days)
 |-- automation/                  workflows, schedules, templates (later days)
@@ -171,6 +189,7 @@ target shape, not a claim that every folder is populated today.
 | [`docs/day-2-runtime-integration.md`](docs/day-2-runtime-integration.md) | Hermes runtime verification and authorized test task (Day 2) |
 | [`docs/day-3-python-core-service.md`](docs/day-3-python-core-service.md) | FastAPI/Pydantic core service, config/logging, 9 tests (Day 3) |
 | [`docs/day-4-rust-execution-foundation.md`](docs/day-4-rust-execution-foundation.md) | Rust note-search component, 8 tests, benchmark vs Python (Day 4) |
+| [`docs/day-5-local-infrastructure.md`](docs/day-5-local-infrastructure.md) | Fallback runner, Compose target, backup/restore, 10/10 recovery drill (Day 5) |
 | [`docs/visual-tour.html`](docs/visual-tour.html) | Interactive, plain-language tour (flow, Days 1–4, Days 5–30) |
 | [`docs/architecture.md`](docs/architecture.md) | Layered design, data boundaries, security model |
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |

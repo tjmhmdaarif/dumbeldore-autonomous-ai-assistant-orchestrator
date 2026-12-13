@@ -16,8 +16,10 @@ health, `CORE_*` config, JSON logging, 9 tests, and a live smoke test; Day 4
 a minimal Rust `note-search` component (8 tests, clean fmt/release build) with
 a benchmark against Python — 1.92x build / 5.48x search on the synthetic
 20k-line corpus, and 2.02x / 4.20x on a real 1,210-line documentation corpus —
-plus a README-linked interactive tour. All Day 4 commits are pushed (`main` @
-`3b06d4e`; see `docs/module-tracker.md`).
+plus a README-linked interactive tour; Day 5 added a tested Docker-free
+infrastructure runner (`scripts/infra.py`) with health checks, backups,
+restores, and a 10/10 recovery drill, plus an unexecuted Compose target. 15
+tests pass. Day 4–5 commits are pushed (see `docs/module-tracker.md`).
 
 See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 `docs/module-tracker.md` before making changes.
@@ -43,6 +45,7 @@ See `README.md`, `docs/architecture.md`, `docs/30-day-roadmap.md`, and
 - `cargo fmt --check --manifest-path rust/note-search/Cargo.toml` — formatting gate.
 - `.venv\Scripts\python.exe scripts/benchmark_note_search.py` — synthetic 20k-line Rust vs Python benchmark.
 - `.venv\Scripts\python.exe scripts/benchmark_real_corpus.py` — real-Markdown corpus calibration (default: `docs/`).
+- `.venv\Scripts\python.exe scripts/infra.py up|status|health|restart|stop|backup|restore|drill|doctor` — Day 5 local infrastructure (Docker-free fallback; Docker is not installed).
 - `git status` / `git diff` — before and after changes.
 
 The core service is `services/core/` (FastAPI + Pydantic): `create_app`,
@@ -111,16 +114,17 @@ build must pass; `scripts/benchmark_note_search.py` and
 - `docs/module-tracker.md` — current module and acceptance criteria.
 - `docs/visual-tour.html` — interactive, plain-language tour of the project
   (linked from the README).
+- `docs/day-5-local-infrastructure.md` — fallback runner, Compose target, backup/restore, drill results.
+- `infrastructure/docker-compose.yml` — Day 5 target-only container config (not executed).
 
-## Day 4 status (2026-12-11)
+## Day 5 status (2026-12-12)
 
-Days 1–4 are complete. The Rust `note-search` component (`rust/note-search/`)
-has 8 passing tests, a clean fmt/release build, and two benchmarks: the
-synthetic 20,000-line corpus (1.92x build / 5.48x search) and a real 1,210-line
-documentation corpus with 120 real queries (2.02x / 4.20x; hit-count parity).
-The Day 4 commits are pushed (`main` @ `3b06d4e`). On 2026-12-12 the Day 4
-loose ends were closed: the tracker's stale head hash and the "Days 1–3"
-paragraph were corrected, the 36 leftover CLI temp files were removed from the
-system temp directory, a real-corpus benchmark script was added, and a
-plain-language interactive tour (`docs/visual-tour.html`) was linked from the
-README.
+Days 1–5 are complete. Day 4's Rust `note-search` has 8 passing tests and two
+benchmarks (synthetic 1.92x/5.48x; real docs 2.02x/4.20x, parity). Day 5
+added a Docker-free infrastructure runner: `scripts/infra.py` with
+up/status/health/restart/stop/backup/restore/drill/doctor, a target-only
+Compose file (not executed), 6 new tests, and a 10/10 recovery drill
+(backup → data loss → restore → kill -9 → restart → healthy). Full suite:
+15 passed in 3.91s. Implementation commit `1e87869`; the tracker holds the
+record hash and evidence. Docker remains uninstalled; Compose is unexecuted
+and is not claimed to work.

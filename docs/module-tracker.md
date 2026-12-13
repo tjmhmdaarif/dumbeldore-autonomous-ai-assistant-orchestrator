@@ -1,15 +1,12 @@
-# Module Tracker — Days 1–4 of 30
+# Module Tracker — Days 1–5 of 30
 
 Mission: personal autonomous AI OS + separate SaaS MVP, ₹0/month, one tested
 module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
-**Current module:** Day 4 — Rust Execution Foundation. Complete; pushed to GitHub
-(`main` @ `32ebdc5`, which includes the Day 4 record commit `3b06d4e` and the
-2026-12-12 follow-ups). See
-`docs/day-4-rust-execution-foundation.md`. Follow-ups closed on 2026-12-12:
-real-corpus calibration, tracker/AGENTS corrections, temp cleanup, and a
-README-linked interactive tour.
+**Current module:** Day 5 — Local Infrastructure. Complete; pushed to GitHub
+(`main` @ `1e87869` implementation plus the Day 5 record commit). See
+`docs/day-5-local-infrastructure.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
 
@@ -328,4 +325,66 @@ Closed after Day 4 was reported complete, on the developer's request:
 - **Resolved 2026-12-12:** the 36 leftover CLI test temp files under the system
   temp directory were deleted and verified at 0 remaining; benchmark inputs
   and results stay under `tmp/` (git-ignored).
-- Day 5 is local infrastructure (Docker/fallback, volumes, health, recovery).
+- Day 5 — local infrastructure — complete; see the Day 5 section below.
+
+
+## Day 5 — Local Infrastructure
+
+**Module goal:** a reproducible local baseline — startup, health visibility,
+persistent directories, backups, and a verified recovery path — using Docker
+Compose or a documented fallback.
+
+### Checklist
+
+- [x] Confirm Docker availability: **not installed** (installing requires approval)
+- [x] Build `scripts/infra.py` fallback: up/status/health/restart/stop/backup/restore/drill/doctor
+- [x] Add `infrastructure/docker-compose.yml` as target-only config (not executed)
+- [x] Create `data/` (tracked `.gitkeep`, contents ignored) and `backups/` (ignored)
+- [x] Add 6 tests (`tests/test_infra.py`); full suite 15 passed in 3.91s
+- [x] Run recovery drill: 10/10 (backup, data loss, restore, kill -9, restart, health, data survived)
+- [x] Write `docs/day-5-local-infrastructure.md`
+- [x] Update tracker, roadmap, README, and AGENTS
+- [x] Commit and push (implementation `1e87869`; record commit follows)
+
+### Evidence
+
+| Item | Result |
+| --- | --- |
+| Repo / branch / head | before Day 5 `5440f6a`; implementation `1e87869`; record commit below |
+| Docker | not installed (`docker: command not found`); compose not available |
+| Runner | `scripts/infra.py` — 9 commands, PID file in `tmp/`, service log in `logs/` |
+| Tests | 15 passed in 3.91s (9 prior + 6 new) |
+| Drill | 10/10 checks; pid 31144 started → killed → 21812 restarted healthy |
+| Backup / restore | `core-backup-20261213T121833Z.zip`; restore reported 3 files; additive (no pruning) |
+| Lifecycle | up/status/health/backup/restore/restart/stop all verified |
+| Compose | present; **not executed** (Docker unavailable) |
+| Scope | new files only; `data/*`, `backups/`, `logs/`, `tmp/` ignored; no secrets |
+
+Overall: **PASS** on the tested fallback path. Compose is provided but unexecuted
+and is not evidence of a working container setup.
+
+### Acceptance criteria
+
+1. Docker Compose **or documented fallback** — **met** (fallback verified; Compose unexecuted, clearly labeled).
+2. Volumes / persistent directories — **met** (`data/`, `logs/`; Compose bind mounts defined; backups capture both).
+3. Health checks — **met** (`/health` probe, `status`, `health`, `doctor`, Compose healthcheck definition).
+4. Recovery — **met** (drill 10/10 including forced kill and restart).
+5. Docs/tracker/roadmap/README/AGENTS updated — **met**.
+6. Commit + push — **met** (implementation `1e87869`; record commit below).
+
+### Decisions recorded (Day 5)
+
+1. **Fallback first** — Docker is not installed and installing it needs approval.
+2. **Compose is target-only** — labeled not executed; never treated as proof.
+3. **Single instance, localhost-only** — no LAN exposure, TLS, or auth in this layer.
+4. **Zip backups** of `data/` + `logs/`, timestamped UTC, under git-ignored `backups/`.
+5. **Restore is additive and path-safe** — refuses paths escaping the repo root; does not prune newer files.
+6. **Tracked PID + log** in git-ignored `tmp/` and `logs/`; same uvicorn command as Day 3.
+
+### Known gaps / next
+
+- Docker Compose is **not executed**; container startup/networking/volumes remain unverified.
+- The core service is stateless, so recovery covers process + files, not application state (Day 8).
+- No scheduled backups (Day 19), log rotation, encryption, or full disaster-recovery sync.
+- Restore is additive (no pruning); forced termination is immediate (no graceful shutdown path).
+- Day 6 — Obsidian vault initialization (non-destructive, preserve existing notes).
