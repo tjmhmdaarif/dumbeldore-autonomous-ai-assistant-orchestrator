@@ -340,22 +340,22 @@ Compose or a documented fallback.
 - [x] Build `scripts/infra.py` fallback: up/status/health/restart/stop/backup/restore/drill/doctor
 - [x] Add `infrastructure/docker-compose.yml` as target-only config (not executed)
 - [x] Create `data/` (tracked `.gitkeep`, contents ignored) and `backups/` (ignored)
-- [x] Add 6 tests (`tests/test_infra.py`); full suite 15 passed in 3.91s
+- [x] Add 9 tests (`tests/test_infra.py`); full suite 17 passed, 1 skipped in 2.86s
 - [x] Run recovery drill: 10/10 (backup, data loss, restore, kill -9, restart, health, data survived)
 - [x] Write `docs/day-5-local-infrastructure.md`
 - [x] Update tracker, roadmap, README, and AGENTS
-- [x] Commit and push (implementation `1e87869`; record commit follows)
+- [x] Commit and push (implementation `1e87869`, record `235793d`, YAML note `07c3025`; follow-up `4ce9bab` committed but push blocked — see below)
 
 ### Evidence
 
 | Item | Result |
 | --- | --- |
-| Repo / branch / head | before Day 5 `5440f6a`; implementation `1e87869`; record commit below |
+| Repo / branch / head | before Day 5 `5440f6a`; `1e87869`, `235793d`, `07c3025` pushed; `4ce9bab` local only (push blocked) |
 | Docker | not installed (`docker: command not found`); compose not available |
 | Runner | `scripts/infra.py` — 9 commands, PID file in `tmp/`, service log in `logs/` |
 | Tests | 17 passed, 1 skipped in 2.86s (9 prior + 8 new; the skip is the POSIX SIGTERM test) |
 | Drill | 10/10 checks; pid 31144 started → killed → 21812 restarted healthy |
-| Backup / restore | `core-backup-20261213T121833Z.zip`; restore reported 3 files; additive (no pruning) |
+| Backup / restore | `core-backup-20261213T121833Z.zip`; restore reported 3 files; plain restore additive; `--full` stashed 1 displaced file and removed it (2026-12-15) |
 | Lifecycle | up/status/health/backup/restore/restart/stop all verified |
 | Graceful stop / full restore | POSIX SIGTERM-then-force covered by a test; `restore --full` stashed 1 displaced file and removed it (2026-12-15) |
 | Compose | present; **not executed** (Docker unavailable) |
@@ -371,7 +371,7 @@ and is not evidence of a working container setup.
 3. Health checks — **met** (`/health` probe, `status`, `health`, `doctor`, Compose healthcheck definition).
 4. Recovery — **met** (drill 10/10 including forced kill and restart).
 5. Docs/tracker/roadmap/README/AGENTS updated — **met**.
-6. Commit + push — **met** (implementation `1e87869`; record commit below).
+6. Commit + push — **partially met**: `1e87869`, `235793d`, `07c3025` pushed; `4ce9bab` blocked by a remote push failure (broken pipe), local only.
 
 ### Decisions recorded (Day 5)
 
@@ -379,8 +379,9 @@ and is not evidence of a working container setup.
 2. **Compose is target-only** — labeled not executed; never treated as proof.
 3. **Single instance, localhost-only** — no LAN exposure, TLS, or auth in this layer.
 4. **Zip backups** of `data/` + `logs/`, timestamped UTC, under git-ignored `backups/`.
-5. **Restore is additive and path-safe** — refuses paths escaping the repo root; does not prune newer files.
+5. **Restore is path-safe**; plain restore is additive, while `restore --full` replaces files after stashing them in a pre-restore zip.
 6. **Tracked PID + log** in git-ignored `tmp/` and `logs/`; same uvicorn command as Day 3.
+7. **Graceful stop first** — request termination (SIGTERM / `taskkill`) before forcing; Windows polite path is best-effort.
 
 ### Known gaps / next
 
@@ -405,3 +406,12 @@ Closed after Day 5 was reported complete, on the developer's request to continue
    stashed); the drill was re-run and still passed 10/10.
 3. **Tests:** 17 passed, 1 skipped in 2.86s (the skip is the POSIX-only
    SIGTERM test).
+
+### Push status (blocked)
+
+`4ce9bab` is committed locally with a clean tree, but `git push` fails with
+`failed to push some refs ... Broken pipe` while no-op pushes succeed
+(`Everything up-to-date`). The remote is still at `07c3025`. Retries and
+token-authenticated pushes reproduced it, so this is a remote/transport issue,
+not a local commit error. The tracker/README wording for the follow-up is
+updated in `4ce9bab` and will land with it once the push succeeds.
