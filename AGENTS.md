@@ -123,8 +123,11 @@ Days 1–5 are complete. Day 4's Rust `note-search` has 8 passing tests and two
 benchmarks (synthetic 1.92x/5.48x; real docs 2.02x/4.20x, parity). Day 5
 added a Docker-free infrastructure runner: `scripts/infra.py` with
 up/status/health/restart/stop/backup/restore/drill/doctor, a target-only
-Compose file (not executed), 6 new tests, and a 10/10 recovery drill
-(backup → data loss → restore → kill -9 → restart → healthy). Full suite:
-15 passed in 3.91s. Implementation commit `1e87869`; the tracker holds the
-record hash and evidence. Docker remains uninstalled; Compose is unexecuted
-and is not claimed to work.
+Compose file (not executed), 9 new tests, and a 10/10 recovery drill
+(backup → data loss → restore → kill -9 → restart → healthy). `stop` requests
+graceful termination before forcing, and `restore --full` stashes displaced
+files before replacing them. Full suite: 17 passed, 1 skipped in 2.86s
+(the skip is the POSIX-only SIGTERM test). Implementation commit `1e87869`,
+record `235793d`, plus follow-up commits; the tracker holds evidence and the
+rest of the hashes. Docker remains uninstalled; Compose is unexecuted and is
+not claimed to work.

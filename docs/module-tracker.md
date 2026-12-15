@@ -5,7 +5,7 @@ module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
 **Current module:** Day 5 — Local Infrastructure. Complete; pushed to GitHub
-(`main` @ `1e87869` implementation plus the Day 5 record commit). See
+(`main` @ `1e87869` implementation, `235793d` record, `07c3025` YAML note, plus follow-up commits). See
 `docs/day-5-local-infrastructure.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
@@ -353,10 +353,11 @@ Compose or a documented fallback.
 | Repo / branch / head | before Day 5 `5440f6a`; implementation `1e87869`; record commit below |
 | Docker | not installed (`docker: command not found`); compose not available |
 | Runner | `scripts/infra.py` — 9 commands, PID file in `tmp/`, service log in `logs/` |
-| Tests | 15 passed in 3.91s (9 prior + 6 new) |
+| Tests | 17 passed, 1 skipped in 2.86s (9 prior + 8 new; the skip is the POSIX SIGTERM test) |
 | Drill | 10/10 checks; pid 31144 started → killed → 21812 restarted healthy |
 | Backup / restore | `core-backup-20261213T121833Z.zip`; restore reported 3 files; additive (no pruning) |
 | Lifecycle | up/status/health/backup/restore/restart/stop all verified |
+| Graceful stop / full restore | POSIX SIGTERM-then-force covered by a test; `restore --full` stashed 1 displaced file and removed it (2026-12-15) |
 | Compose | present; **not executed** (Docker unavailable) |
 | Scope | new files only; `data/*`, `backups/`, `logs/`, `tmp/` ignored; no secrets |
 
@@ -386,5 +387,21 @@ and is not evidence of a working container setup.
 - Docker Compose is **not executed**; container startup/networking/volumes remain unverified.
 - The core service is stateless, so recovery covers process + files, not application state (Day 8).
 - No scheduled backups (Day 19), log rotation, encryption, or full disaster-recovery sync.
-- Restore is additive (no pruning); forced termination is immediate (no graceful shutdown path).
+- POSIX graceful stop is tested; Windows graceful stop is unverified (taskkill best-effort, then force).
+- Scheduled backups (Day 19), log rotation, encryption, and a full disaster-recovery sync are still missing.
 - Day 6 — Obsidian vault initialization (non-destructive, preserve existing notes).
+
+
+### Follow-ups (2026-12-15)
+
+Closed after Day 5 was reported complete, on the developer's request to continue:
+
+1. **Graceful stop:** `stop` now requests termination (SIGTERM on POSIX,
+   `taskkill` without `/F` on Windows) before forcing. A POSIX test covers the
+   signal path; the Windows polite path is best-effort and unverified.
+2. **Full restore:** `restore --full` replaces `data/` and `logs/`, stashing
+   displaced files in `backups/pre-restore-<stamp>.zip` before removal, so a
+   full restore is reversible. Verified on 2026-12-15 (1 file restored, 1 file
+   stashed); the drill was re-run and still passed 10/10.
+3. **Tests:** 17 passed, 1 skipped in 2.86s (the skip is the POSIX-only
+   SIGTERM test).

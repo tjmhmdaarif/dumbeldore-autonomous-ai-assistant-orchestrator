@@ -1,6 +1,6 @@
 # Day 5 — Local Infrastructure
 
-**Date:** 2026-12-12 (IST)
+**Date:** 2026-12-15 (IST) (work began 2026-12-12)
 **Status:** Complete on the tested fallback path. The Docker Compose file is
 target-only and was **not executed** (Docker is not installed). The YAML parses cleanly with PyYAML (one service: `core`), but `docker compose` itself was not run.
 **Module:** `scripts/infra.py` process fallback, `infrastructure/docker-compose.yml`,
@@ -20,10 +20,16 @@ backup/restore, and a full recovery drill.
   not be treated as verified.
 - `data/` is created with a tracked `.gitkeep`; its contents and `backups/` are
   git-ignored.
-- New tests: `tests/test_infra.py` — 6 tests (backup/restore round-trip, path
+- New tests: `tests/test_infra.py` — 9 tests (backup/restore round-trip, path
   traversal rejection, missing archive, empty backup, PID liveness, failed
-  probe).
-- Full suite: **15 passed in 3.91s** (9 prior + 6 new).
+  probe, full restore stashing, full restore without extras, graceful POSIX
+  stop).
+- Full suite: **17 passed, 1 skipped in 2.86s** (9 prior + 8 new; the skip is
+  the POSIX SIGTERM test, which does not apply to Windows).
+- `stop` now asks the process to terminate politely (SIGTERM on POSIX,
+  `taskkill` best-effort on Windows) and only forces if needed.
+- `restore --full` replaces `data/` and `logs/`, stashing displaced files in a
+  pre-restore zip before removing them.
 - Recovery drill: **10/10 checks passed**.
 
 Commit and record hashes are listed in `docs/module-tracker.md` (Day 5).
@@ -93,6 +99,17 @@ app on `0.0.0.0:8000` inside the container, publishing only
 healthcheck, and restarting with `unless-stopped`. **Not executed** — Docker
 is unavailable, and the file has not been validated by `docker compose`.
 
+### Graceful stop and full restore (added 2026-12-15)
+
+- `stop` sends SIGTERM (POSIX) or runs `taskkill` without `/F` (Windows) and
+  waits up to 8s; only then does it force-kill. On Windows the polite path is
+  best-effort because console apps have no SIGTERM handler (the SIGTERM test
+  therefore skips on Windows).
+- `restore --full` rebuilds `data/` and `logs/` from the archive. Files that
+  exist locally but are not in the backup are written to
+  `backups/pre-restore-<UTC stamp>.zip` and then removed, so a full restore is
+  reversible. Plain `restore` stays additive.
+
 ### Directories and ignore rules
 
 - `data/.gitkeep` is tracked; `data/*` is ignored (runtime data).
@@ -105,7 +122,7 @@ Test suite:
 ```
 $ .venv\Scripts\python.exe -m pytest -q
 ...............                                                          [100%]
-15 passed in 3.91s
+17 passed, 1 skipped in 2.86s
 ```
 
 Drill:
@@ -162,6 +179,7 @@ $ .venv\Scripts\python.exe scripts/infra.py backup
 Backup: backups\core-backup-20261213T121906Z.zip (837 bytes)
 
 $ .venv\Scripts\python.exe scripts/infra.py restore
+.venv\Scripts\python.exe scripts/infra.py restore --full
 Restored 3 file(s) from backups\core-backup-20261213T121906Z.zip
 
 $ .venv\Scripts\python.exe scripts/infra.py restart
@@ -175,8 +193,15 @@ Stopped.
 ```
 
 Restore behavior was also checked with an extra file present: the backup did
-not contain it, and restore left it in place — restore is additive, not a
-pruning sync.
+not contain it, and plain restore left it in place — restore is additive, not
+a pruning sync.
+
+Full restore was verified on 2026-12-15: after backing up `data/` (which
+contained only `.gitkeep`), adding `data/extra.txt`, and running
+`restore --full`, the output reported `Full restore: 1 file(s) restored ...`
+and `1 newer file(s) stashed in a pre-restore zip and removed.` The extra file
+was gone, and `backups/pre-restore-20261215T073042Z.zip` contained it. The
+drill was re-run afterwards and still passed 10/10.
 
 ## 5. Acceptance criteria
 
@@ -186,7 +211,7 @@ pruning sync.
 | 2 | Volumes / persistent directories | **met** — `data/`, `logs/` created and git-ignored; Compose bind mounts defined; backups capture both |
 | 3 | Health checks | **met** — `/health` probe, `status`, `health`, `doctor`, and a Compose healthcheck definition |
 | 4 | Recovery | **met** — drill 10/10 (backup, data loss, restore, forced kill, restart, health, data survived) |
-| 5 | Tests/docs/tracker updated | **met** — 15 passed; this doc; tracker/README/AGENTS |
+| 5 | Tests/docs/tracker updated | **met** — 17 passed, 1 skipped; this doc; tracker/README/AGENTS |
 | 6 | Commit + push | **met** after this record (see tracker) |
 
 ## 6. Decisions recorded (Day 5)
@@ -199,11 +224,15 @@ pruning sync.
    this layer; the core service already defaults to `127.0.0.1`.
 4. **Zip backups of `data/` + `logs/`, timestamped UTC**, stored under the
    git-ignored `backups/`.
-5. **Restore is additive and path-safe.** It extracts archived files and
-   refuses entries that escape the repo root; it does not delete files created
-   after the backup.
+5. **Restore is path-safe and additive by default.** It extracts archived
+   files and refuses entries that escape the repo root. Plain `restore` does
+   not delete newer files; `restore --full` does, after stashing them in a
+   pre-restore zip.
 6. **Tracked PID + log file** in git-ignored `tmp/` and `logs/`; the service
    command is the same uvicorn invocation used in Day 3.
+7. **Graceful stop first.** `stop` requests termination (SIGTERM, or `taskkill`
+   without `/F` on Windows) and only forces after a timeout. The Windows
+   polite path is best-effort and is documented as such.
 
 ## 7. Known gaps / next
 
@@ -213,10 +242,10 @@ pruning sync.
   not application state (Day 8 adds persistent memory).
 - No scheduled/automated backups (Day 19), no log rotation, no backup
   encryption, and no restore-drill automation beyond `drill`.
-- Restore is additive (no pruning); a full disaster-recovery sync needs a
-  documented policy.
-- Forced termination is immediate; graceful shutdown (and Windows console
-  signals) is not implemented/tested.
+- Plain restore is additive; `restore --full` replaces data/logs, but a full
+  disaster-recovery sync policy is still undocumented.
+- POSIX graceful stop is covered by a test; Windows graceful stop is
+  unverified (taskkill best-effort, then force).
 - Next: Day 6 — Obsidian vault initialization (non-destructive, preserves
   existing notes).
 
@@ -230,6 +259,7 @@ pruning sync.
 .venv\Scripts\python.exe scripts/infra.py health
 .venv\Scripts\python.exe scripts/infra.py backup
 .venv\Scripts\python.exe scripts/infra.py restore
+.venv\Scripts\python.exe scripts/infra.py restore --full
 .venv\Scripts\python.exe scripts/infra.py restart
 .venv\Scripts\python.exe scripts/infra.py drill
 .venv\Scripts\python.exe scripts/infra.py stop

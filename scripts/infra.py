@@ -12,7 +12,7 @@ Commands:
     restart       stop, then start
     stop          stop the tracked service
     backup        zip data/ and logs/ into backups/
-    restore [ZIP] restore a backup (default: latest)
+    restore [ZIP] [--full]  restore a backup (default: latest); --full replaces extras after stashing them
     drill         start -> backup -> data loss -> restore -> crash -> restart
     doctor        environment report (docker, python, dirs, port)
 
@@ -223,6 +223,29 @@ def start() -> int:
     return 1
 
 
+def _stop_gracefully(pid: int, timeout: float) -> bool:
+    """Ask the process to stop; force only if it ignores the request."""
+    if os.name == "nt":
+        # Windows console apps have no SIGTERM; taskkill is best-effort.
+        subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True, text=True)
+    else:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            return True
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline and pid_alive(pid):
+        time.sleep(0.2)
+
+    if pid_alive(pid):
+        _kill(pid)
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and pid_alive(pid):
+            time.sleep(0.1)
+    return not pid_alive(pid)
+
+
 def stop(timeout: float = 8.0) -> int:
     pid = _read_pid()
     if not pid_alive(pid):
@@ -230,11 +253,7 @@ def stop(timeout: float = 8.0) -> int:
         print("Service is not running.")
         return 0
     print(f"Stopping {SERVICE_NAME} (pid {pid}) ...")
-    _kill(pid)
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline and pid_alive(pid):
-        time.sleep(0.2)
-    if pid_alive(pid):
+    if not _stop_gracefully(pid, timeout):
         print(f"ERROR: pid {pid} still alive after {timeout}s", file=sys.stderr)
         return 1
     _clear_pid()
@@ -300,6 +319,43 @@ def restore_backup(archive: Path, root: Path = ROOT) -> int:
     return restored
 
 
+def restore_full(
+    archive: Path,
+    root: Path = ROOT,
+    stash_dir: Path = BACKUPS_DIR,
+) -> tuple[int, int]:
+    """Restore every archived file, stashing-then-removing newer files.
+
+    Returns (restored, displaced). Displaced files are written to a stash zip
+    before removal, so a full restore is reversible.
+    """
+    with zipfile.ZipFile(archive) as zf:
+        members = {name for name in zf.namelist() if not name.endswith("/")}
+
+    displaced: list[str] = []
+    for sub in ("data", "logs"):
+        base = root / sub
+        if not base.exists():
+            continue
+        for path in base.rglob("*"):
+            if path.is_file():
+                relative = path.relative_to(root).as_posix()
+                if relative not in members:
+                    displaced.append(relative)
+
+    if displaced:
+        stash_dir.mkdir(parents=True, exist_ok=True)
+        stash = stash_dir / f"pre-restore-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.zip"
+        with zipfile.ZipFile(stash, "w", zipfile.ZIP_DEFLATED) as zf:
+            for relative in sorted(displaced):
+                zf.write(root / relative, relative)
+        for relative in displaced:
+            (root / relative).unlink()
+
+    restored = restore_backup(archive, root)
+    return restored, len(displaced)
+
+
 def _latest_backup() -> Path | None:
     if not BACKUPS_DIR.exists():
         return None
@@ -360,12 +416,21 @@ def cmd_restore(args: argparse.Namespace) -> int:
         print("No backups found in backups/.", file=sys.stderr)
         return 1
     archive = archive if archive.is_absolute() else ROOT / archive
+    label = archive.relative_to(ROOT) if archive.is_relative_to(ROOT) else archive
     try:
-        count = restore_backup(archive)
+        if args.full:
+            restored, displaced = restore_full(archive)
+            print(f"Full restore: {restored} file(s) restored from {label}.")
+            if displaced:
+                print(f"{displaced} newer file(s) stashed in a pre-restore zip and removed.")
+            else:
+                print("No newer files to displace.")
+        else:
+            restored = restore_backup(archive)
+            print(f"Restored {restored} file(s) from {label} (additive; use --full to replace extras).")
     except Exception as exc:  # noqa: BLE001 - surface a clean CLI error
         print(f"ERROR: restore failed: {exc}", file=sys.stderr)
         return 1
-    print(f"Restored {count} file(s) from {archive.relative_to(ROOT) if archive.is_relative_to(ROOT) else archive}")
     return 0
 
 
@@ -470,6 +535,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     restore_parser = sub.add_parser("restore", help="restore a backup (default: latest)")
     restore_parser.add_argument("archive", nargs="?", help="path to a zip backup")
+    restore_parser.add_argument(
+        "--full",
+        action="store_true",
+        help="replace data/ and logs/, stashing newer files in a pre-restore zip",
+    )
 
     sub.add_parser("drill", help="run the end-to-end recovery drill")
     sub.add_parser("doctor", help="show environment details")

@@ -77,9 +77,12 @@ Docker is not installed, so Day 5 uses a tested process fallback:
 .venv\Scripts\python.exe scripts/infra.py stop
 ```
 
-`backup` and `restore` zip/extract `data/` and `logs/`. `infrastructure/docker-compose.yml`
-is the target container config and was **not executed**. See
-`docs/day-5-local-infrastructure.md`.
+`backup` and `restore` zip/extract `data/` and `logs/`; `restore --full` also
+replaces files that are not in the backup, stashing them in a pre-restore zip
+first. `stop` requests graceful termination before forcing. The runner is
+tested with Docker absent: 17 passed, 1 skipped, drill 10/10.
+`infrastructure/docker-compose.yml` is the target container config and was
+**not executed**. See `docs/day-5-local-infrastructure.md`.
 
 ### Core service (Day 3)
 
