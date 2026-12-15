@@ -344,13 +344,13 @@ Compose or a documented fallback.
 - [x] Run recovery drill: 10/10 (backup, data loss, restore, kill -9, restart, health, data survived)
 - [x] Write `docs/day-5-local-infrastructure.md`
 - [x] Update tracker, roadmap, README, and AGENTS
-- [x] Commit and push (implementation `1e87869`, record `235793d`, YAML note `07c3025`; follow-up `4ce9bab` committed but push blocked — see below)
+- [x] Commit and push (`1e87869`, `235793d`, `07c3025`, `4ce9bab`, tracker sync `34931d5`)
 
 ### Evidence
 
 | Item | Result |
 | --- | --- |
-| Repo / branch / head | before Day 5 `5440f6a`; `1e87869`, `235793d`, `07c3025` pushed; `4ce9bab` local only (push blocked) |
+| Repo / branch / head | before Day 5 `5440f6a`; Day 5 commits `1e87869` → `34931d5` pushed; `origin/main` @ `34931d5` |
 | Docker | not installed (`docker: command not found`); compose not available |
 | Runner | `scripts/infra.py` — 9 commands, PID file in `tmp/`, service log in `logs/` |
 | Tests | 17 passed, 1 skipped in 2.86s (9 prior + 8 new; the skip is the POSIX SIGTERM test) |
@@ -371,7 +371,7 @@ and is not evidence of a working container setup.
 3. Health checks — **met** (`/health` probe, `status`, `health`, `doctor`, Compose healthcheck definition).
 4. Recovery — **met** (drill 10/10 including forced kill and restart).
 5. Docs/tracker/roadmap/README/AGENTS updated — **met**.
-6. Commit + push — **partially met**: `1e87869`, `235793d`, `07c3025` pushed; `4ce9bab` blocked by a remote push failure (broken pipe), local only.
+6. Commit + push — **met** (`1e87869`, `235793d`, `07c3025`, `4ce9bab`, `34931d5`; `origin/main` @ `34931d5`).
 
 ### Decisions recorded (Day 5)
 
@@ -407,11 +407,10 @@ Closed after Day 5 was reported complete, on the developer's request to continue
 3. **Tests:** 17 passed, 1 skipped in 2.86s (the skip is the POSIX-only
    SIGTERM test).
 
-### Push status (blocked)
+### Push status
 
-`4ce9bab` is committed locally with a clean tree, but `git push` fails with
-`failed to push some refs ... Broken pipe` while no-op pushes succeed
-(`Everything up-to-date`). The remote is still at `07c3025`. Retries and
-token-authenticated pushes reproduced it, so this is a remote/transport issue,
-not a local commit error. The tracker/README wording for the follow-up is
-updated in `4ce9bab` and will land with it once the push succeeds.
+Initial pushes of `4ce9bab` failed with `failed to push some refs ... Broken
+pipe` while no-op pushes succeeded. The cause was the credential helper, not
+the commit: configuring `gh` as Git's credential helper (`gh auth setup-git`)
+and pushing succeeded — `07c3025..34931d5`, including `4ce9bab`. `origin/main`
+is @ `34931d5` and the worktree is clean.
