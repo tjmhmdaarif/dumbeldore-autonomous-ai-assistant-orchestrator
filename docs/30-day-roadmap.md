@@ -17,7 +17,7 @@ acceptance criteria pass. Status key: ✅ done · 🟨 in progress · ⬜ not st
 
 | Day | Module | Status |
 | --- | --- | --- |
-| 6 | Obsidian vault initialization (non-destructive, preserve existing notes) | ⬜ |
+| 6 | Obsidian vault initialization (non-destructive, preserve existing notes) | ✅ |
 | 7 | Obsidian integration: read/write, search, frontmatter, wikilinks, safe updates | ⬜ |
 | 8 | Persistent memory: SQLite schema, conversation/project context, retrieval, backups | ⬜ |
 | 9 | Hybrid retrieval: keyword + metadata + link-aware, optional lightweight semantic, scoring/attribution | ⬜ |

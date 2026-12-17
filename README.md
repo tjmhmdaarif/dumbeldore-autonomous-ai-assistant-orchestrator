@@ -5,8 +5,8 @@ MVP, developed with AI assistance. This repo is the working record: a verified
 machine baseline, the architecture, the 30-day plan, and evidence that each
 day's module actually works.
 
-**Status:** Days 1–5 complete (2026-12-06 to 2026-12-12), pushed to GitHub
-(`main` @ `1e87869` implementation plus the Day 5 record commit). Remote:
+**Status:** Days 1–6 complete (2026-12-06 to 2026-12-17), pushed to GitHub
+(`main` @ `<new-head>` implementation plus the Day 6 record commit). Remote:
 [tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator](https://github.com/tjmhmdaarif/dumbeldore-autonomous-ai-assistant-orchestrator)
 
 **Mission:** 30 days, one tested module per day, ₹0/month, Python + Rust only
@@ -193,6 +193,7 @@ target shape, not a claim that every folder is populated today.
 | [`docs/day-3-python-core-service.md`](docs/day-3-python-core-service.md) | FastAPI/Pydantic core service, config/logging, 9 tests (Day 3) |
 | [`docs/day-4-rust-execution-foundation.md`](docs/day-4-rust-execution-foundation.md) | Rust note-search component, 8 tests, benchmark vs Python (Day 4) |
 | [`docs/day-5-local-infrastructure.md`](docs/day-5-local-infrastructure.md) | Fallback runner, Compose target, backup/restore, 10/10 recovery drill (Day 5) |
+| [`docs/day-6-obsidian-vault-initialization.md`](docs/day-6-obsidian-vault-initialization.md) | Vault init, core config, templates, structure, non-destructive (Day 6) |
 | [`docs/visual-tour.html`](docs/visual-tour.html) | Interactive, plain-language tour (flow, Days 1–4, Days 5–30) |
 | [`docs/architecture.md`](docs/architecture.md) | Layered design, data boundaries, security model |
 | [`docs/30-day-roadmap.md`](docs/30-day-roadmap.md) | The 30 daily modules and phase gates |
