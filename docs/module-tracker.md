@@ -5,7 +5,7 @@ module per day. Assistant: AI agent (Hermes profile `dumbeldore`); the developer
 sets scope and accepts the work.
 
 **Current module:** Day 6 — Obsidian Vault Initialization. Complete; pushed to GitHub
-(`main` @ `14ec09d` implementation, `14ec09d` record, plus follow-up commits). See
+(`main` @ `14ec09d` implementation, `01260f8` record, plus follow-up commits). See
 `docs/day-6-obsidian-vault-initialization.md`.
 
 ## Day 1 — Environment Audit and Project Foundation
@@ -505,4 +505,4 @@ Closed after Day 6 reported complete:
 
 ### Push Status
 
-Day 6 commit `14ec09d` pushed to `origin/main` — verified remote head matches local (`14ec09d`).
+Day 6 implementation commit `14ec09d`, record commit `01260f8` pushed to `origin/main` — verified remote head matches local (`01260f8`).
